@@ -1,0 +1,188 @@
+[33mcommit 336cfe09cdcae63c77440d9da62794f83ada7fdb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mnanthan[m[33m)[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Wed Dec 10 23:53:58 2025 +0530
+
+    finl
+
+[33mcommit c4aebf86edb01e304bc278766b3696421e2ff370[m[33m ([m[1;32mdeva[m[33m)[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Wed Dec 10 23:30:51 2025 +0530
+
+    please
+
+[33mcommit d136591f7bf9dd02a9392c9f3e58814032ef9115[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Merge: 59b1dd3 3b55cb5
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Wed Dec 10 15:46:47 2025 +0530
+
+    Merge pull request #6 from devakumarr278/train2
+    
+    Train2
+
+[33mcommit 3b55cb57771bfce200a8e82e8e94119a1a2de6cb[m[33m ([m[1;31morigin/train2[m[33m)[m
+Merge: 2487330 59b1dd3
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Wed Dec 10 15:46:32 2025 +0530
+
+    Merge branch 'main' into train2
+
+[33mcommit 24873308d8b7452f1933b50d72c21e5bf51c25e3[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Wed Dec 10 15:20:48 2025 +0530
+
+    alumni
+
+[33mcommit 59b1dd37314f9db973b1c0495093b8157e7a9a55[m
+Merge: f5fd7e5 c77286b
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Wed Dec 10 15:13:49 2025 +0530
+
+    Merge pull request #5 from devakumarr278/train
+    
+    abi commit pandreh
+
+[33mcommit c77286bd3a5e8965912ca3a218182468931706ae[m[33m ([m[1;31morigin/train[m[33m)[m
+Author: ABISHEK <727724eucy003@skcet.ac.in>
+Date:   Wed Dec 10 15:07:31 2025 +0530
+
+    abi commit pandreh
+
+[33mcommit 346601278f7528fdbfb9c7309eaf7f4d1bd38b2a[m
+Merge: af14024 4270760
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Tue Dec 9 22:08:30 2025 +0530
+
+    Merge pull request #4 from devakumarr278/repair
+    
+    Added institution dashboard UI
+
+[33mcommit f5fd7e584738af24478da4e85ee16690cee87932[m
+Merge: e928bee cafd700
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Tue Dec 9 22:08:30 2025 +0530
+
+    Merge pull request #4 from devakumarr278/repair
+    
+    Added institution dashboard UI
+
+[33mcommit 4270760edbeefaa16587b630f27bf87ac8a6e1d8[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Tue Dec 9 22:02:04 2025 +0530
+
+    Added institution dashboard UI
+
+[33mcommit cafd700bc465e8f6f85d302e43880477dcbf93d6[m[33m ([m[1;31morigin/repair[m[33m)[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Tue Dec 9 22:02:04 2025 +0530
+
+    Added institution dashboard UI
+
+[33mcommit af140249faf745edf7fd4461f08e455c015c71bc[m
+Merge: cf3404a cd80686
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Tue Dec 9 16:27:18 2025 +0530
+
+    Merge pull request #3 from devakumarr278/feature-student
+    
+    Feature student
+
+[33mcommit e928beeda595a950b33e3e99f58ce07b9dd3f44d[m
+Merge: 48cdfd8 71c5741
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Tue Dec 9 16:27:18 2025 +0530
+
+    Merge pull request #3 from devakumarr278/feature-student
+    
+    Feature student
+
+[33mcommit cd80686522fca82d4e483f7fd5308abe98e17359[m
+Merge: 1687be7 cf3404a
+Author: ABISHEK-B-K2006 <727724eucy003@skcet.ac.in>
+Date:   Tue Dec 9 16:26:44 2025 +0530
+
+    Merge branch 'main' into feature-student
+
+[33mcommit 71c574155489d62c995527836d5d81f3867db9fd[m[33m ([m[1;31morigin/feature-student[m[33m)[m
+Merge: cbae823 48cdfd8
+Author: ABISHEK-B-K2006 <727724eucy003@skcet.ac.in>
+Date:   Tue Dec 9 16:26:44 2025 +0530
+
+    Merge branch 'main' into feature-student
+
+[33mcommit cbae82374ad5dfc31cb968abcf2651361fc714f9[m
+Author: ABISHEK <727724eucy003@skcet.ac.in>
+Date:   Tue Dec 9 16:12:33 2025 +0530
+
+    student
+
+[33mcommit 1687be7bdcbc013c57e47b743b80853db5185e68[m
+Author: ABISHEK <727724eucy003@skcet.ac.in>
+Date:   Tue Dec 9 16:12:33 2025 +0530
+
+    student
+
+[33mcommit cf3404ac528b3f17a2e4b83b8e1b1af5db0d3622[m
+Merge: bc24f96 97b3e7c
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Tue Dec 9 16:07:06 2025 +0530
+
+    Merge pull request #2 from devakumarr278/feature-institution
+    
+    feat(institution): complete institution dashboard, analytics, verific…
+
+[33mcommit 48cdfd84830e294e551b6fd9dc0aa8965cfe7d1e[m
+Merge: bc24f96 97b3e7c
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Tue Dec 9 16:07:06 2025 +0530
+
+    Merge pull request #2 from devakumarr278/feature-institution
+    
+    feat(institution): complete institution dashboard, analytics, verific…
+
+[33mcommit 97b3e7cee199a5e3fcdfe53b3eb2cf70f4167a1e[m[33m ([m[1;31morigin/feature-institution[m[33m)[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Tue Dec 9 15:59:34 2025 +0530
+
+    feat(institution): complete institution dashboard, analytics, verification, and post system
+
+[33mcommit 4816d9691852a71c40f3fae4d876bd3939d7438b[m
+Author: ABISHEK <727724eucy003@skcet.ac.in>
+Date:   Sun Dec 7 13:45:45 2025 +0530
+
+    Updated student dashboard and UI changes by abishek
+
+[33mcommit bc24f96a0b837e1f4f02ed2e435b61441bffbc8e[m[33m ([m[1;31morigin/testing[m[33m)[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Sat Dec 6 14:03:50 2025 +0530
+
+    Remove sensitive data from .env.example
+
+[33mcommit e0f5d8b5673ec54bf86f0b8f6fcb1dd5549ae76a[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Sat Dec 6 13:59:40 2025 +0530
+
+    Track .env.example and update .gitignore
+
+[33mcommit 7c3e1de2cae698672e622d4e344a996f3090a0a0[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Sat Dec 6 13:58:41 2025 +0530
+
+    Remove .env from Git tracking
+
+[33mcommit fc3b8c963727b61c8be0a634e17ff9f9789bede0[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Sat Dec 6 13:54:54 2025 +0530
+
+    Remove .env from Git
+
+[33mcommit d6d0d4adc8358326bba814cb5c930ae66d1b45cd[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Sat Dec 6 13:26:18 2025 +0530
+
+    Ignore .env and node_modules
+
+[33mcommit 788a7dac4e55d06c825f73475b04cc46b6a7f21b[m
+Author: devakumarr278 <devakumarpdk@gmail.com>
+Date:   Sat Dec 6 13:06:19 2025 +0530
+
+    Added Alumni-Association project

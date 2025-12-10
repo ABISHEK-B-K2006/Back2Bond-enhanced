@@ -103,7 +103,7 @@ const ResumeImprover = () => {
   }
 
   // Initialize AI service with the provided API key
-  const aiService = new AIService(process.env.REACT_APP_GROQ_API_KEY || "REMOVED_GROQ_KEY_cvtoVPELOgaNHzcQLaFhWGdyb3FYqgMDO8PozTbUUy6BjVRjKys9");
+  const aiService = new AIService(process.env.REACT_APP_GROQ_API_KEY );
 
   const improveResume = async () => {
     if (!resume || !jobRole) return;

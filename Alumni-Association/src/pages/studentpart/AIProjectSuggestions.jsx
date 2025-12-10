@@ -633,7 +633,7 @@ const AIProjectSuggestions = () => {
   const [userInterests, setUserInterests] = useState(["Web Development", "AI/ML"]);
 
   // Initialize AI service with the provided API key
-  const aiService = new AIService(process.env.REACT_APP_GROQ_API_KEY || "REMOVED_GROQ_KEY_cvtoVPELOgaNHzcQLaFhWGdyb3FYqgMDO8PozTbUUy6BjVRjKys9");
+  const aiService = new AIService(process.env.REACT_APP_GROQ_API_KEY );
   useEffect(() => {
     setProjects(mockProjects);
     const s = localStorage.getItem(storageKeys.saved);

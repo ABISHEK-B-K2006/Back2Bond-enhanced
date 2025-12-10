@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Lightbulb,
@@ -94,6 +95,7 @@ const ICONS = {
   FileText, PieChart, LineChart, FileCode, Workflow, Bug, Network, Key, Scan,
   ShieldAlert, Clipboard, TestTube, Code2, Bot, Sparkles, Calendar, Bell, Map,
   Upload, Download, Fingerprint
+  Upload, Download, Hash, Fingerprint
 };
 
 // Extended project database with 10 projects per domain
@@ -951,6 +953,20 @@ const ProjectSuggestions = () => {
             />
           )}
         </AnimatePresence>
+        
+        {/* AI Version Note */}
+        <div className={`mt-8 p-4 rounded-xl text-center ${darkMode ? 'bg-purple-800/30 border border-purple-600' : 'bg-purple-50 border border-purple-200'}`}>
+          <p className={darkMode ? 'text-purple-200' : 'text-purple-700'}>
+            Want even more personalized project suggestions? Try our{' '}
+            <Link 
+              to="/studentpart/ai-project-suggestions" 
+              className={`font-semibold underline ${darkMode ? 'text-purple-300 hover:text-white' : 'text-purple-600 hover:text-purple-800'}`}
+            >
+              AI-powered Project Suggestions
+            </Link>{' '}
+            for tailored recommendations based on your skills and interests!
+          </p>
+        </div>
       </div>
     </div>
   );

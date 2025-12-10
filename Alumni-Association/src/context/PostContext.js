@@ -71,7 +71,6 @@ export const PostProvider = ({ children }) => {
         },
         body: formData
       });      
-      });
       
       const result = await response.json();
       

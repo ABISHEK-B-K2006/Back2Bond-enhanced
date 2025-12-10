@@ -390,7 +390,7 @@ const AlumniProfile = () => {
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     try {
-      setIsUpdating(true);
+      setSaving(true);
       const token = localStorage.getItem('token');
       
       const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5003/api'}/auth/profile`, {
@@ -399,7 +399,10 @@ const AlumniProfile = () => {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+                ...profile,
+                experiences
+              })
       });
 
       const data = await response.json();
@@ -417,7 +420,7 @@ const AlumniProfile = () => {
     } catch (err) {
       setError(err.message || 'Failed to update profile');
     } finally {
-      setIsUpdating(false);
+      setSaving(false);
     }
   };
 

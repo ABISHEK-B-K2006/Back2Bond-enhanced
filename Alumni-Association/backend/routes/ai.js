@@ -1,12 +1,8 @@
-import express from 'express';
-import OpenAI from 'openai';
-import dotenv from 'dotenv';
-dotenv.config();
+const express = require('express');
+const { groq } = require('../groqClient.js'); // Import the Groq client
+require('dotenv').config();
 
 const router = express.Router();
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 // AI Recommendations Endpoint
 router.post('/recommend-projects', async (req, res) => {
@@ -45,18 +41,19 @@ Return JSON format:
   "nextSteps": ["string"]
 }`;
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
+    // Use Groq API for chat completions instead of OpenAI
+    const chatCompletion = await groq.chat.completions.create({
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
       ],
+      model: "llama-3.1-8b-instant",
       temperature: 0.7,
       max_tokens: 1500,
       response_format: { type: "json_object" }
     });
 
-    const response = JSON.parse(completion.choices[0].message.content);
+    const response = JSON.parse(chatCompletion.choices[0].message.content);
     res.json(response);
 
   } catch (error) {
@@ -106,8 +103,8 @@ Format:
   }
 }`;
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
+    // Use Groq API for chat completions instead of OpenAI
+    const chatCompletion = await groq.chat.completions.create({
       messages: [
         { 
           role: "system", 
@@ -115,12 +112,13 @@ Format:
         },
         { role: "user", content: prompt }
       ],
+      model: "llama-3.1-8b-instant",
       temperature: 0.6,
       max_tokens: 1000,
       response_format: { type: "json_object" }
     });
 
-    const analysis = JSON.parse(completion.choices[0].message.content);
+    const analysis = JSON.parse(chatCompletion.choices[0].message.content);
     res.json(analysis);
 
   } catch (error) {
@@ -129,4 +127,38 @@ Format:
   }
 });
 
-export default router;
+// New endpoint for interview preparation generation using Groq
+router.post('/generate', async (req, res) => {
+  try {
+    const { prompt, model, temperature, max_tokens } = req.body;
+    
+    if (!prompt) {
+      return res.status(400).json({ error: 'Prompt is required' });
+    }
+
+    // Use Groq API for chat completions
+    const chatCompletion = await groq.chat.completions.create({
+      messages: [
+        {
+          role: "user",
+          content: prompt,
+        }
+      ],
+      model: model || "llama-3.1-8b-instant",
+      temperature: temperature || 0.7,
+      max_tokens: max_tokens || 1024,
+    });
+
+    const response = chatCompletion.choices[0]?.message?.content || "No response generated";
+    
+    res.json({ response });
+  } catch (error) {
+    console.error('AI generation error:', error);
+    res.status(500).json({ 
+      error: 'Failed to generate AI response',
+      details: error.message 
+    });
+  }
+});
+
+module.exports = router;

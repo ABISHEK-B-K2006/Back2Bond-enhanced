@@ -100,18 +100,6 @@ import SkillAnalyzer from '../pages/studentpart/SkillAnalyzer';
 import ResumeImprover from '../pages/studentpart/ResumeImprover';
 import DailyTasks from '../pages/studentpart/DailyTasks';
 import ProjectSuggestions from '../pages/studentpart/ProjectSuggestions';
-import InterviewPrep from '../pages/studentpart/InterviewPrep';
-import SkillGapAnalyzer from '../pages/studentpart/SkillGapAnalyzer';
-import IndustryInsights from '../pages/studentpart/IndustryInsights';
-import StudentPortfolio from '../pages/studentpart/Portfolio';
-import MentorshipTracker from '../pages/studentpart/MentorshipTracker';
-import StudentLayout from '../layout/StudentLayout';
-
-// New AI-powered student features
-import SkillAnalyzer from '../pages/studentpart/SkillAnalyzer';
-import ResumeImprover from '../pages/studentpart/ResumeImprover';
-import DailyTasks from '../pages/studentpart/DailyTasks';
-import ProjectSuggestions from '../pages/studentpart/ProjectSuggestions';
 import AIProjectSuggestions from '../pages/studentpart/AIProjectSuggestions';
 import InterviewPrep from '../pages/studentpart/InterviewPrep';
 import SkillGapAnalyzer from '../pages/studentpart/SkillGapAnalyzer';

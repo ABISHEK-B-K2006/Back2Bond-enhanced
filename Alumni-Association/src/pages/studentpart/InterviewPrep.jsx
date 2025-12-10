@@ -2,20 +2,17 @@ import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Mic, Square, RotateCcw, MessageCircle, User, Bot, Send, BookOpen, Target, Zap, Award } from 'lucide-react';
 
-// AI Service for Gemini API integration
+// AI Service for Groq API integration
 class AIService {
-  constructor(apiKey) {
-    if (!apiKey) {
-      throw new Error('API key is required for AI service');
-    }
-    this.apiKey = apiKey;
-    // Using the same configuration as your working curl command
-    this.apiUrl = `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  constructor() {
+    // Using our backend endpoint instead of calling Groq API directly
+    this.apiUrl = `${process.env.REACT_APP_API_URL || 'http://localhost:5003/api'}/ai/generate`;
+    console.log('AI Service URL:', this.apiUrl); // Debug log to verify the URL
   }
 
   async generateResponse(prompt) {
     try {
-      console.log('Making API request to:', this.apiUrl.split('&')[0].split('?')[0] + '?key=***'); // Hide API key in logs
+      console.log('Making API request to backend AI service');
       console.log('Prompt length:', prompt.length);
       
       const response = await fetch(this.apiUrl, {
@@ -24,11 +21,10 @@ class AIService {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: prompt
-            }]
-          }]
+          prompt: prompt,
+          model: "llama-3.1-8b-instant",
+          temperature: 0.7,
+          max_tokens: 1024
         })
       });
 
@@ -41,19 +37,14 @@ class AIService {
       }
 
       const data = await response.json();
-      console.log('API Response received, candidates:', data.candidates ? data.candidates.length : 0);
+      console.log('API Response received:', data);
       
       // Check if we have a valid response
-      if (!data.candidates || data.candidates.length === 0) {
-        throw new Error('No candidates returned from API');
+      if (!data.response) {
+        throw new Error('No response returned from API');
       }
       
-      // Check if the response has valid content
-      if (!data.candidates[0].content || !data.candidates[0].content.parts || data.candidates[0].content.parts.length === 0) {
-        throw new Error('No content returned from API');
-      }
-      
-      return data.candidates[0].content.parts[0].text;
+      return data.response;
     } catch (error) {
       console.error('Error generating AI response:', error.message);
       return "I'm having trouble connecting to the AI service right now. Please try again.";
@@ -100,7 +91,7 @@ const InterviewPrep = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   // Initialize AI service with the provided API key
-  const aiService = new AIService("AIzaSyCV3DcNTPm5i3pg1QppuhrH395v50yCLjg");  // Mock interview questions
+  const aiService = new AIService();  // Updated to not pass API key since we're using backend endpoint
   const technicalQuestions = useMemo(() => [
     {
       id: 1,
@@ -211,6 +202,8 @@ const InterviewPrep = () => {
           text: 'Great response! You covered the key points well. Consider elaborating more on the practical applications.',
           timestamp: new Date()
         }]);
+      }, 1000);
+      
       setTimeout(async () => {
         setIsLoading(true);
         try {
@@ -241,7 +234,6 @@ const InterviewPrep = () => {
     }
   };
 
-  const sendMessage = () => {
   const sendMessage = async () => {
     if (inputMessage.trim()) {
       const newMessage = {
@@ -577,7 +569,6 @@ const InterviewPrep = () => {
                     onChange={(e) => setInputMessage(e.target.value)}
                     placeholder="Ask a question or type your answer..."
                     className="w-full p-4 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
-                    onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
                     onKeyPress={(e) => e.key === 'Enter' && !isLoading && sendMessage()}
                     disabled={isLoading}
                   />
@@ -590,7 +581,6 @@ const InterviewPrep = () => {
                   </button>
                 </div>
                 
-                <button className="p-3 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">
                 <button className="p-3 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors" disabled={isLoading}>
                   <RotateCcw size={20} className="text-gray-600" />
                 </button>
@@ -627,7 +617,7 @@ const InterviewPrep = () => {
                 </div>
               )}
               
-              <div className="mt-8 bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-5 border border-purple-200">
+              <div className="mt-8 bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-5 border border-purple-100">
                 <h3 className="font-bold text-gray-800 mb-3 flex items-center">
                   <Award className="mr-2 h-5 w-5 text-purple-500" />
                   Performance Insights

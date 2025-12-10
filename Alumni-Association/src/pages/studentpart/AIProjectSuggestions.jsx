@@ -509,12 +509,12 @@ const darkTheme = {
   hover: "hover:shadow-purple-800",
 };
 
-// AI Service for Gemini API integration
+// AI Service for Groq API integration
 class AIService {
   constructor(apiKey) {
     this.apiKey = apiKey;
-    // Using the same configuration as your working curl command
-    this.apiUrl = `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    // Using Groq API endpoint
+    this.apiUrl = 'https://api.groq.com/openai/v1/chat/completions';
   }
 
   async generateProjectSuggestions(userSkills, interests) {
@@ -533,14 +533,14 @@ class AIService {
       const response = await fetch(this.apiUrl, {
         method: 'POST',
         headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: prompt
-            }]
-          }]
+          model: "llama-3.1-8b-instant",
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.7,
+          max_tokens: 1024
         })
       });
 
@@ -549,12 +549,15 @@ class AIService {
       }
 
       const data = await response.json();
-      const textResponse = data.candidates[0].content.parts[0].text;
       
       // Extract JSON from the response
-      const jsonMatch = textResponse.match(/\[[\s\S]*\]/);
-      if (jsonMatch) {
-        return JSON.parse(jsonMatch[0]);
+      if (data.choices && data.choices[0].message && data.choices[0].message.content) {
+        const textResponse = data.choices[0].message.content;
+        // Try to extract JSON array from the response
+        const jsonMatch = textResponse.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          return JSON.parse(jsonMatch[0]);
+        }
       }
       
       return [];
@@ -579,14 +582,14 @@ class AIService {
       const response = await fetch(this.apiUrl, {
         method: 'POST',
         headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: prompt
-            }]
-          }]
+          model: "llama-3.1-8b-instant",
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.7,
+          max_tokens: 1024
         })
       });
 
@@ -595,12 +598,15 @@ class AIService {
       }
 
       const data = await response.json();
-      const textResponse = data.candidates[0].content.parts[0].text;
       
       // Extract JSON from the response
-      const jsonMatch = textResponse.match(/\[[\s\S]*\]/);
-      if (jsonMatch) {
-        return JSON.parse(jsonMatch[0]);
+      if (data.choices && data.choices[0].message && data.choices[0].message.content) {
+        const textResponse = data.choices[0].message.content;
+        // Try to extract JSON array from the response
+        const jsonMatch = textResponse.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          return JSON.parse(jsonMatch[0]);
+        }
       }
       
       return [];
@@ -627,7 +633,8 @@ const AIProjectSuggestions = () => {
   const [userInterests, setUserInterests] = useState(["Web Development", "AI/ML"]);
 
   // Initialize AI service with the provided API key
-  const aiService = new AIService("AIzaSyCV3DcNTPm5i3pg1QppuhrH395v50yCLjg");  useEffect(() => {
+  const aiService = new AIService(process.env.REACT_APP_GROQ_API_KEY || "REMOVED_GROQ_KEY_cvtoVPELOgaNHzcQLaFhWGdyb3FYqgMDO8PozTbUUy6BjVRjKys9");
+  useEffect(() => {
     setProjects(mockProjects);
     const s = localStorage.getItem(storageKeys.saved);
     if (s) setSavedProjects(new Set(JSON.parse(s)));

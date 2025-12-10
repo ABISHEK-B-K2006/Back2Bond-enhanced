@@ -23,6 +23,7 @@ const analyticsRoutes = require('./routes/analytics');
 const postRoutes = require('./routes/posts');
 const connectionsRoutes = require('./routes/connections');
 const analyzeRoutes = require('./routes/analyzeRoute');
+const aiRoutes = require('./routes/ai');
 
 // Import WebSocket server
 const WebSocketServer = require('./webSocketServer');
@@ -68,6 +69,8 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/connections', connectionsRoutes);
 app.use('/api/analyze', analyzeRoutes);
+app.use('/api/ai', aiRoutes);
+console.log('AI routes mounted at /api/ai');
 console.log('Posts routes mounted at /api/posts');
 console.log('Routes set up successfully');
 console.log('Auth routes mounted at /api/auth');

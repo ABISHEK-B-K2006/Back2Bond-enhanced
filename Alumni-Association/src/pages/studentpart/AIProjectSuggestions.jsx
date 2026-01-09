@@ -95,7 +95,7 @@ const ICONS = {
   Wifi, Users, Eye, Music, Camera, Video, MessageSquare, ShoppingCart, CreditCard,
   FileText, PieChart, LineChart, FileCode, Workflow, Bug, Network, Key, Scan,
   ShieldAlert, Clipboard, TestTube, Code2, Bot, Sparkles, Calendar, Bell, Map,
-  Upload, Download, Hash, Fingerprint
+  Upload, Download, Hash, Fingerprint,
 };
 
 // Extended project database with 10 projects per domain
@@ -511,10 +511,10 @@ const darkTheme = {
 
 // AI Service for Groq API integration
 class AIService {
-  constructor(apiKey) {
-    this.apiKey = apiKey;
-    // Using Groq API endpoint
-    this.apiUrl = 'https://api.groq.com/openai/v1/chat/completions';
+  constructor() {
+    // Using our backend endpoint instead of calling Groq API directly
+    this.apiUrl = `${process.env.REACT_APP_API_URL || 'http://localhost:5003/api'}/ai/generate`;
+    console.log('AI Service URL:', this.apiUrl); // Debug log to verify the URL
   }
 
   async generateProjectSuggestions(userSkills, interests) {
@@ -529,40 +529,50 @@ class AIService {
       6. Potential learning outcomes
       
       Format the response as a JSON array with these fields for each project: title, description, difficulty, time, skills, outcomes`;
-
+      
+      console.log('Making API request to backend AI service');
+      console.log('Prompt length:', prompt.length);
+      
       const response = await fetch(this.apiUrl, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
+          prompt: prompt,
           model: "llama-3.1-8b-instant",
-          messages: [{ role: "user", content: prompt }],
           temperature: 0.7,
           max_tokens: 1024
         })
       });
 
+      console.log('Response status:', response.status);
+      
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API Error Response:', errorText.substring(0, 200) + '...'); // Limit log size
         throw new Error(`API request failed with status ${response.status}`);
       }
 
       const data = await response.json();
+      console.log('API Response received:', data);
+      
+      // Check if we have a valid response
+      if (!data.response) {
+        throw new Error('No response returned from API');
+      }
       
       // Extract JSON from the response
-      if (data.choices && data.choices[0].message && data.choices[0].message.content) {
-        const textResponse = data.choices[0].message.content;
-        // Try to extract JSON array from the response
-        const jsonMatch = textResponse.match(/\[[\s\S]*\]/);
-        if (jsonMatch) {
-          return JSON.parse(jsonMatch[0]);
-        }
+      const textResponse = data.response;
+      // Try to extract JSON array from the response
+      const jsonMatch = textResponse.match(/\[[\s\S]*\]/);
+      if (jsonMatch) {
+        return JSON.parse(jsonMatch[0]);
       }
       
       return [];
     } catch (error) {
-      console.error('Error generating AI project suggestions:', error);
+      console.error('Error generating AI project suggestions:', error.message);
       return [];
     }
   }
@@ -578,40 +588,49 @@ class AIService {
       4. New skills they'll learn
       
       Format the response as a JSON array with these fields for each recommendation: title, description, reason, skills`;
-
+      
+      console.log('Making API request to backend AI service for recommendations');
+      
       const response = await fetch(this.apiUrl, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
+          prompt: prompt,
           model: "llama-3.1-8b-instant",
-          messages: [{ role: "user", content: prompt }],
           temperature: 0.7,
           max_tokens: 1024
         })
       });
 
+      console.log('Response status:', response.status);
+      
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API Error Response:', errorText.substring(0, 200) + '...'); // Limit log size
         throw new Error(`API request failed with status ${response.status}`);
       }
 
       const data = await response.json();
+      console.log('API Response received:', data);
+      
+      // Check if we have a valid response
+      if (!data.response) {
+        throw new Error('No response returned from API');
+      }
       
       // Extract JSON from the response
-      if (data.choices && data.choices[0].message && data.choices[0].message.content) {
-        const textResponse = data.choices[0].message.content;
-        // Try to extract JSON array from the response
-        const jsonMatch = textResponse.match(/\[[\s\S]*\]/);
-        if (jsonMatch) {
-          return JSON.parse(jsonMatch[0]);
-        }
+      const textResponse = data.response;
+      // Try to extract JSON array from the response
+      const jsonMatch = textResponse.match(/\[[\s\S]*\]/);
+      if (jsonMatch) {
+        return JSON.parse(jsonMatch[0]);
       }
       
       return [];
     } catch (error) {
-      console.error('Error getting AI project recommendations:', error);
+      console.error('Error getting AI project recommendations:', error.message);
       return [];
     }
   }
@@ -633,7 +652,7 @@ const AIProjectSuggestions = () => {
   const [userInterests, setUserInterests] = useState(["Web Development", "AI/ML"]);
 
   // Initialize AI service with the provided API key
-  const aiService = new AIService(process.env.REACT_APP_GROQ_API_KEY );
+  const aiService = new AIService(); // Using backend endpoint instead of direct API key
   useEffect(() => {
     setProjects(mockProjects);
     const s = localStorage.getItem(storageKeys.saved);

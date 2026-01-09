@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, Fragment } from 'react';
 import { motion } from 'framer-motion';
 import { Mic, Square, RotateCcw, MessageCircle, User, Bot, Send, BookOpen, Target, Zap, Award } from 'lucide-react';
 
@@ -44,7 +44,9 @@ class AIService {
         throw new Error('No response returned from API');
       }
       
-      return data.response;
+      // Format the response to ensure proper line breaks
+      const formattedResponse = data.response.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      return formattedResponse;
     } catch (error) {
       console.error('Error generating AI response:', error.message);
       return "I'm having trouble connecting to the AI service right now. Please try again.";
@@ -52,7 +54,7 @@ class AIService {
   }
 
   async generateInterviewQuestion(position, category) {
-    const prompt = `Generate a realistic ${category} interview question for a ${position} position. Return only the question text without any additional formatting.`;
+    const prompt = `Generate a realistic ${category} interview question for a ${position} position. Return only the question text without any additional formatting. If the question has multiple parts, use \n to separate them properly,chat with the user in industry standards , like hr,and clear the doubts of the user clearly`;
     return await this.generateResponse(prompt);
   }
 
@@ -63,28 +65,30 @@ class AIService {
     2. Areas for improvement
     3. Specific suggestions
     
-    Keep the feedback concise but helpful. Format as plain text without markdown.`;
+    Format your response with clear line breaks between different points. Use \n to separate major sections and ideas. Keep the feedback concise but helpful. Format as plain text without markdown.`;
     
     return await this.generateResponse(`${prompt}\n\nAnswer: ${answer}`);
   }
 
   async generateFollowUpQuestion(previousQuestion, answer, position) {
     const prompt = `Based on this interview question: "${previousQuestion}" and the candidate's answer: "${answer}", 
-    generate a relevant follow-up question for a ${position} position that probes deeper into their experience or knowledge.`;
+    generate a relevant follow-up question for a ${position} position that probes deeper into their experience or knowledge.
+    If the follow-up question has multiple parts, use \n to separate them properly.`;
     
     return await this.generateResponse(prompt);
   }
 }
 
 const InterviewPrep = () => {
-  const [activeTab, setActiveTab] = useState('questions');
+  const [activeTab, setActiveTab] = useState('chat');
   const [isRecording, setIsRecording] = useState(false);
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'ai', text: 'Hello! I\'m your AI Interview Coach. What position are you preparing for?', timestamp: new Date() }
+    { id: 1, sender: 'ai', text: 'Hello! I\'m your AI Interview Coach. Would you like general conversation mode or interview preparation mode? Please respond with "General" for general conversation  or "Prepare" for interview coaching.if you want change the mode in conversation just click the refresh button next to chatbox and again answer like"general"or"prepare"', timestamp: new Date() }
   ]);
   const [inputMessage, setInputMessage] = useState('');
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [practiceHistory, setPracticeHistory] = useState([]);
+  const [mode, setMode] = useState('pending'); // 'pending', 'general', or 'prepare'
 
   // Mock interview questions
   const [targetPosition, setTargetPosition] = useState('');
@@ -233,6 +237,31 @@ const InterviewPrep = () => {
       }, 1000);
     }
   };
+  
+  const startNewConversation = () => {
+    // Save current conversation to history
+    if (messages.length > 1) { // Only save if there's more than the initial greeting
+      const conversationSummary = {
+        id: Date.now(),
+        date: new Date().toLocaleString(),
+        question: messages[0]?.text || 'AI Interview Session',
+        feedback: messages[messages.length - 1]?.text?.substring(0, 50) + '...' || 'Session ended',
+        score: Math.floor(Math.random() * 4) + 6, // Random score between 6-9 for demo
+        fullConversation: [...messages]
+      };
+      
+      setPracticeHistory(prev => [conversationSummary, ...prev]);
+    }
+    
+    // Reset to initial state
+    setMessages([
+      { id: 1, sender: 'ai', text: 'Hello! I\'m your AI Interview Coach. Would you like general conversation mode or interview preparation mode? Please respond with "General" for general conversation (like ChatGPT) or "Prepare" for interview coaching.', timestamp: new Date() }
+    ]);
+    setInputMessage('');
+    setTargetPosition('');
+    setCurrentQuestion(null);
+    setMode('pending'); // Reset mode to pending
+  };
 
   const sendMessage = async () => {
     if (inputMessage.trim()) {
@@ -244,81 +273,140 @@ const InterviewPrep = () => {
       };
       
       setMessages(prev => [...prev, newMessage]);
-      setInputMessage('');
       
-      // Simulate AI response
-      setTimeout(() => {
-        setMessages(prev => [...prev, {
-          id: prev.length + 1,
-          sender: 'ai',
-          text: 'That\'s a thoughtful question. Based on your profile and the position you\'re targeting, I recommend focusing on...',
-          timestamp: new Date()
-        }]);
-      }, 1000);
-      const userInput = inputMessage;
-      setInputMessage('');
-      
-      // Handle initial position question
+      // Check if this is the first message to select mode
       if (messages.length === 1) {
-        setTargetPosition(userInput);
-        setIsLoading(true);
-        try {
-          const question = await aiService.generateInterviewQuestion(userInput, 'technical');
+        const userChoice = inputMessage.trim().toLowerCase();
+        
+        if (userChoice.includes('general') || userChoice === 'g') {
+          setMode('general');
           setMessages(prev => [...prev, {
             id: prev.length + 1,
             sender: 'ai',
-            text: `Great! Let's start with a technical question for a ${userInput} position:\n\n"${question}"\n\nHow would you answer this?`,
+            text: 'You have selected General mode. I\'ll chat with you like a general assistant. How can I help you today?',
+            timestamp: new Date()
+          }]);
+        } else if (userChoice.includes('prepare') || userChoice === 'p') {
+          setMode('prepare');
+          setMessages(prev => [...prev, {
+            id: prev.length + 1,
+            sender: 'ai',
+            text: 'You have selected Prepare mode. I\'m now acting as your AI Interview Coach. What position are you preparing for?',
+            timestamp: new Date()
+          }]);
+        } else {
+          // Invalid choice, ask again
+          setMessages(prev => [...prev, {
+            id: prev.length + 1,
+            sender: 'ai',
+            text: 'Please respond with "General" for general conversation (like ChatGPT) or "Prepare" for interview coaching.',
+            timestamp: new Date()
+          }]);
+        }
+        setInputMessage('');
+        return;
+      }
+      
+      // Handle mode-specific responses
+      if (mode === 'general') {
+        // General mode - respond like ChatGPT
+        setIsLoading(true);
+        try {
+          const prompt = `You are a helpful assistant. Respond to this message: "${inputMessage}". Be conversational and helpful.`;
+          const response = await aiService.generateResponse(prompt);
+          
+          setMessages(prev => [...prev, {
+            id: prev.length + 1,
+            sender: 'ai',
+            text: response,
             timestamp: new Date()
           }]);
         } catch (error) {
           setMessages(prev => [...prev, {
             id: prev.length + 1,
             sender: 'ai',
-            text: 'I\'m having trouble generating a question right now. Please try again.',
+            text: 'I\'m having trouble generating a response right now. Please try again.',
             timestamp: new Date()
           }]);
         } finally {
           setIsLoading(false);
         }
-        return;
+      } else if (mode === 'prepare') {
+        // Prepare mode - act as interview coach
+        if (targetPosition === '') {
+          // First, capture the target position
+          setTargetPosition(inputMessage);
+          setIsLoading(true);
+          try {
+            const question = await aiService.generateInterviewQuestion(inputMessage, 'technical');
+            setMessages(prev => [...prev, {
+              id: prev.length + 1,
+              sender: 'ai',
+              text: `Great! Let's start with a technical question for a ${inputMessage} position:
+
+"${question}"
+How would you answer this?`,
+              timestamp: new Date()
+            }]);
+          } catch (error) {
+            setMessages(prev => [...prev, {
+              id: prev.length + 1,
+              sender: 'ai',
+              text: 'I\'m having trouble generating a question right now. Please try again.',
+              timestamp: new Date()
+            }]);
+          } finally {
+            setIsLoading(false);
+          }
+        } else {
+          // General conversation in prepare mode
+          setIsLoading(true);
+          try {
+            let response;
+            if (currentQuestion) {
+              // If we're in a practice session, provide feedback
+              response = await aiService.generateFeedback(
+                inputMessage, 
+                currentQuestion.question, 
+                targetPosition || 'software developer'
+              );
+            } else {
+              // General conversation
+              const prompt = `You are an AI interview coach helping someone prepare for a ${targetPosition || 'software developer'} position. 
+              Respond to this message: "${inputMessage}"
+              Provide helpful, encouraging, and professional advice.`;
+              
+              response = await aiService.generateResponse(prompt);
+            }
+            
+            setMessages(prev => [...prev, {
+              id: prev.length + 1,
+              sender: 'ai',
+              text: response,
+              timestamp: new Date()
+            }]);
+          } catch (error) {
+            setMessages(prev => [...prev, {
+              id: prev.length + 1,
+              sender: 'ai',
+              text: 'I\'m having trouble generating a response right now. Please try again.',
+              timestamp: new Date()
+            }]);
+          } finally {
+            setIsLoading(false);
+          }
+        }
+      } else {
+        // Mode is still pending, this shouldn't happen if the logic is correct
+        setMessages(prev => [...prev, {
+          id: prev.length + 1,
+          sender: 'ai',
+          text: 'Please select a mode first. Respond with "General" for general conversation or "Prepare" for interview coaching.',
+          timestamp: new Date()
+        }]);
       }
       
-      // Generate AI response
-      setIsLoading(true);
-      try {
-        let response;
-        if (currentQuestion) {
-          // If we're in a practice session, provide feedback
-          response = await aiService.generateFeedback(
-            userInput, 
-            currentQuestion.question, 
-            targetPosition || 'software developer'
-          );
-        } else {
-          // General conversation
-          const prompt = `You are an AI interview coach helping someone prepare for a ${targetPosition || 'software developer'} position. 
-          Respond to this message: "${userInput}"
-          Provide helpful, encouraging, and professional advice.`;
-          
-          response = await aiService.generateResponse(prompt);
-        }
-        
-        setMessages(prev => [...prev, {
-          id: prev.length + 1,
-          sender: 'ai',
-          text: response,
-          timestamp: new Date()
-        }]);
-      } catch (error) {
-        setMessages(prev => [...prev, {
-          id: prev.length + 1,
-          sender: 'ai',
-          text: 'I\'m having trouble generating a response right now. Please try again.',
-          timestamp: new Date()
-        }]);
-      } finally {
-        setIsLoading(false);
-      }
+      setInputMessage('');
     }
   };
 
@@ -396,16 +484,6 @@ const InterviewPrep = () => {
           {/* Tab Navigation */}
           <div className="flex space-x-1 bg-gray-100 p-1 rounded-xl w-fit mb-6">
             <button 
-              onClick={() => setActiveTab('questions')}
-              className={`px-4 py-2 text-sm rounded-lg transition-all ${
-                activeTab === 'questions' 
-                  ? 'bg-white shadow-sm text-gray-800 font-medium' 
-                  : 'text-gray-600 hover:text-gray-800'
-              }`}
-            >
-              Practice Questions
-            </button>
-            <button 
               onClick={() => setActiveTab('chat')}
               className={`px-4 py-2 text-sm rounded-lg transition-all ${
                 activeTab === 'chat' 
@@ -414,6 +492,16 @@ const InterviewPrep = () => {
               }`}
             >
               AI Interview Coach
+            </button>
+            <button 
+              onClick={() => setActiveTab('questions')}
+              className={`px-4 py-2 text-sm rounded-lg transition-all ${
+                activeTab === 'questions' 
+                  ? 'bg-white shadow-sm text-gray-800 font-medium' 
+                  : 'text-gray-600 hover:text-gray-800'
+              }`}
+            >
+              Practice Questions
             </button>
             <button 
               onClick={() => setActiveTab('history')}
@@ -484,23 +572,7 @@ const InterviewPrep = () => {
               </div>
               
               {/* Tips */}
-              <div className="mt-8 p-5 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-2xl border border-blue-200">
-                <h3 className="font-bold text-gray-800 mb-3">Interview Tips</h3>
-                <ul className="space-y-2 text-sm text-gray-700">
-                  <li className="flex items-start">
-                    <div className="mr-2 mt-1 w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                    <span>Research the company thoroughly before the interview</span>
-                  </li>
-                  <li className="flex items-start">
-                    <div className="mr-2 mt-1 w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                    <span>Prepare specific examples using the STAR method (Situation, Task, Action, Result)</span>
-                  </li>
-                  <li className="flex items-start">
-                    <div className="mr-2 mt-1 w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                    <span>Ask thoughtful questions about the role and team dynamics</span>
-                  </li>
-                </ul>
-              </div>
+              
             </div>
           )}
           
@@ -536,7 +608,15 @@ const InterviewPrep = () => {
                           {message.sender === 'ai' ? 'AI Coach' : 'You'}
                         </span>
                       </div>
-                      <p>{message.text}</p>
+                      {(() => {
+                                              const lines = message.text.split('\n');
+                                              return lines.map((line, index) => (
+                                                <Fragment key={index}>
+                                                  {line}
+                                                  {index < lines.length - 1 && <br />}
+                                                </Fragment>
+                                              ));
+                                            })()}
                       {isLoading && message.sender === 'ai' && (
                         <div className="flex items-center mt-2">
                           <div className="w-2 h-2 bg-gray-400 rounded-full mr-1 animate-bounce"></div>
@@ -581,9 +661,13 @@ const InterviewPrep = () => {
                   </button>
                 </div>
                 
-                <button className="p-3 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors" disabled={isLoading}>
-                  <RotateCcw size={20} className="text-gray-600" />
-                </button>
+                <button 
+                onClick={startNewConversation}
+                className="p-3 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors" 
+                disabled={isLoading}
+              >
+                <RotateCcw size={20} className="text-gray-600" />
+              </button>
               </div>
             </div>
           )}
@@ -601,17 +685,36 @@ const InterviewPrep = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {practiceHistory.map((session, index) => (
-                    <div key={index} className="border border-gray-200 rounded-2xl p-4">
+                    <div key={session.id || index} className="border border-gray-200 rounded-2xl p-4">
                       <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-medium text-gray-800">{session.question}</h3>
-                        <span className="text-xs text-gray-500">{session.date}</span>
+                        <h3 className="font-medium text-gray-800 truncate max-w-[70%]">{session.question}</h3>
+                        <span className="text-xs text-gray-500 whitespace-nowrap">{session.date}</span>
                       </div>
-                      <div className="flex items-center text-sm">
+                      <div className="flex items-center text-sm mt-2">
                         <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full mr-2">
                           {session.score}/10
                         </span>
-                        <span className="text-gray-600">{session.feedback}</span>
+                        <span className="text-gray-600 truncate">{session.feedback}</span>
                       </div>
+                      {session.fullConversation && (
+                        <div className="mt-3 pt-3 border-t border-gray-100">
+                          <details className="text-xs text-gray-500">
+                            <summary className="cursor-pointer hover:text-gray-700">
+                              View conversation ({session.fullConversation.length} messages)
+                            </summary>
+                            <div className="mt-2 max-h-32 overflow-y-auto bg-gray-50 rounded p-2">
+                              {session.fullConversation.map((msg, msgIndex) => (
+                                <div key={msgIndex} className="mb-1">
+                                  <span className="font-medium">
+                                    {msg.sender === 'ai' ? 'AI: ' : 'You: '}
+                                  </span>
+                                  <span className="truncate">{msg.text}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </details>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

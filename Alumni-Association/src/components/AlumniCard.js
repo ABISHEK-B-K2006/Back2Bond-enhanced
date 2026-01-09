@@ -6,6 +6,7 @@ const AlumniCard = ({ alumni, onFollowStatusChange, followStatuses }) => {
   console.log('Rendering AlumniCard for alumni:', alumni);
   const {
     id,
+    _id,
     name,
     graduationYear,
     currentRole,
@@ -49,6 +50,9 @@ const AlumniCard = ({ alumni, onFollowStatusChange, followStatuses }) => {
       setFollowStatus(followStatuses[id]);
     }
   }, [followStatuses, id]);
+
+  // Ensure we have a valid ID for the alumni
+  const alumniId = id || _id;
 
   return (
     <>
@@ -125,7 +129,7 @@ const AlumniCard = ({ alumni, onFollowStatusChange, followStatuses }) => {
         
         <div className="px-5 py-3 bg-gray-50 border-t border-gray-100">
           <FollowButton 
-            alumniId={id}
+            alumniId={alumniId}
             alumniName={name}
             onFollowStatusChange={handleFollowStatusChange}
             initialFollowStatus={followStatus}
@@ -135,7 +139,7 @@ const AlumniCard = ({ alumni, onFollowStatusChange, followStatuses }) => {
       
       {showModal && (
         <AlumniProfileModal 
-          alumni={alumni}
+          alumni={{...alumni, id: alumniId}}
           followStatus={followStatus}
           onFollowClick={handleFollowStatusChange}
           onClose={() => setShowModal(false)}

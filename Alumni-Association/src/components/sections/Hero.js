@@ -144,7 +144,7 @@ const Hero = () => {
             transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
           >
             <AnimatedText 
-              text="Welcome to Our Alumni Network"
+              text="Welcome to our Back2Bond community"
               className="text-4xl md:text-6xl font-bold text-white mb-6 drop-shadow-lg"
               delay={0.2}
             />
@@ -156,7 +156,7 @@ const Hero = () => {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4, duration: 0.8 }}
           >
-            Reconnect with old friends, discover career opportunities, and stay engaged with your alma mater.
+            Connect with your mentor and discover career opportunities with your alma mater.
           </motion.p>
           
           <motion.div

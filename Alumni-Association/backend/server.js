@@ -24,6 +24,9 @@ const postRoutes = require('./routes/posts');
 const connectionsRoutes = require('./routes/connections');
 const analyzeRoutes = require('./routes/analyzeRoute');
 const aiRoutes = require('./routes/ai');
+const messageRoutes = require('./routes/messages');
+const aiMessagingRoutes = require('./routes/aiMessaging');
+const mentorshipRoutes = require('./routes/mentorship');
 
 // Import WebSocket server
 const WebSocketServer = require('./webSocketServer');
@@ -70,6 +73,9 @@ app.use('/api/posts', postRoutes);
 app.use('/api/connections', connectionsRoutes);
 app.use('/api/analyze', analyzeRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/ai-messaging', aiMessagingRoutes);
+app.use('/api/mentorship', mentorshipRoutes);
 console.log('AI routes mounted at /api/ai');
 console.log('Posts routes mounted at /api/posts');
 console.log('Routes set up successfully');
@@ -80,6 +86,8 @@ console.log('Follow routes mounted at /api/follow');
 console.log('Notification routes mounted at /api/notifications');
 console.log('Slot routes mounted at /api/slots');
 console.log('Analytics routes mounted at /api/analytics');
+console.log('Message routes mounted at /api/messages');
+console.log('Mentorship routes mounted at /api/mentorship');
 
 // Simple test route (moved after auth routes)
 app.get('/test', (req, res) => {
@@ -113,11 +121,13 @@ server.listen(PORT, () => {
   const { setWebSocketServer: setFollowWebSocketServer } = require('./controllers/followController');
   const { setWebSocketServer: setSlotWebSocketServer } = require('./controllers/slotController');
   const { setWebSocketServer: setConnectionWebSocketServer } = require('./controllers/connectionController');
+  const { setWebSocketServer: setMessageWebSocketServer } = require('./controllers/messageController');
   
   setNotificationWebSocketServer(webSocketServer);
   setFollowWebSocketServer(webSocketServer);
   setSlotWebSocketServer(webSocketServer);
   setConnectionWebSocketServer(webSocketServer);
+  setMessageWebSocketServer(webSocketServer);
 }).on('error', (err) => {
   console.error('Server error:', err);
   process.exit(1);

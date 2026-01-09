@@ -82,7 +82,7 @@ const StudentDashboard = () => {
                 className="h-10"
               />
               <span className="ml-3 text-lg font-bold text-gray-900">
-                Alumni Network
+                Back2Bond
               </span>
             </div>
             {/* User Email, Notification Icon and Dropdowns - TOP RIGHT CORNER */}

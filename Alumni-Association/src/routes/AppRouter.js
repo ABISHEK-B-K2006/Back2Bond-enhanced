@@ -58,6 +58,7 @@ import Achievements from '../pages/aluminilogin/Achievements';
 import NotificationsAlumni from '../pages/aluminilogin/Notifications';
 import AlumniLayoutNew from '../layout/AlumniLayoutNew';
 import NewAlumniDashboard from '../pages/aluminilogin/NewDashboard';
+import CleanAlumniDashboard from '../pages/aluminilogin/CleanAlumniDashboard';
 import AlumniStudentDirectory from '../pages/aluminilogin/AlumniStudentDirectory';
 import JobsReferrals from '../pages/aluminilogin/JobsReferrals';
 import Fundraising from '../pages/aluminilogin/Fundraising';
@@ -86,7 +87,8 @@ import CareerRoadmap from '../pages/studentpart/CareerRoadmap.jsx';
 // Student dashboard components
 import StudentProfile from '../pages/studentpart/StudentProfile'; // Updated to use the new component
 import StudentDirectory from '../pages/studentpart/directory';
-import StudentMentorship from '../pages/studentpart/mentorship';
+import StudentMentorship from '../pages/studentpart/EnhancedMentorship'; // Changed from mentorship to EnhancedMentorship
+import StudentMentorshipRequests from '../pages/studentpart/StudentMentorshipRequests'; // Add this import
 import MyBookings from '../pages/studentpart/MyBookings';
 import StudentJobs from '../pages/studentpart/jobs';
 import StudentEvents from '../pages/studentpart/events';
@@ -106,7 +108,9 @@ import SkillGapAnalyzer from '../pages/studentpart/SkillGapAnalyzer';
 import IndustryInsights from '../pages/studentpart/IndustryInsights';
 import StudentPortfolio from '../pages/studentpart/Portfolio';
 import MentorshipTracker from '../pages/studentpart/MentorshipTracker';
+import AlumniChat from '../pages/studentpart/AlumniChat';
 import StudentLayout from '../layout/StudentLayout';
+
 // Public Route Component (redirects to dashboard if already logged in)
 const PublicRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -308,8 +312,9 @@ const AppRouter = () => {
               <Route path="component-test" element={<ComponentTest />} />
               <Route path="test" element={<TestPage />} />
             </>
-            <Route index element={<NewAlumniDashboard />} />
-            <Route path="dashboard" element={<NewAlumniDashboard />} />
+            <Route index element={<CleanAlumniDashboard />} />
+            <Route path="dashboard" element={<CleanAlumniDashboard />} />
+            <Route path="clean-dashboard" element={<CleanAlumniDashboard />} />
             <Route path="knowledge-posts" element={<AlumniKnowledgePosts />} />
             <Route path="communication-hub" element={<CommunicationHub />} />
             <Route path="institution-events" element={<InstitutionEventsFeed />} />
@@ -399,6 +404,7 @@ const AppRouter = () => {
                       <Route path="profile" element={<StudentProfile />} />
                       <Route path="directory" element={<StudentDirectory />} />
                       <Route path="mentorship" element={<StudentMentorship />} />
+                      <Route path="mentorship/requests" element={<StudentMentorshipRequests />} />
                       <Route path="my-bookings" element={<MyBookings />} />
                       <Route path="jobs" element={<StudentJobs />} />
                       <Route path="events" element={<StudentEvents />} />
@@ -406,6 +412,7 @@ const AppRouter = () => {
                       <Route path="notifications" element={<StudentNotifications />} />
                       <Route path="pledges" element={<StudentPledges />} />
                       <Route path="roadmap" element={<CareerRoadmap />} />
+                      <Route path="chat" element={<AlumniChat />} />
 
                       {/* New AI-powered features */}
                       <Route path="skill-analyzer" element={<SkillAnalyzer />} />

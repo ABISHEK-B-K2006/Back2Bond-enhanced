@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useAuth } from '../../context/AuthContext'; // Import AuthContext
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, Edit3, Link, Globe, Award, Code, BookOpen, Users, 
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react';
 
 const Portfolio = () => {
+  const { user: authUser } = useAuth(); // Get auth user data
   const [activeTab, setActiveTab] = useState('overview');
   const [copied, setCopied] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
@@ -18,17 +20,17 @@ const Portfolio = () => {
   
   const [portfolioData, setPortfolioData] = useState({
     personalInfo: {
-      name: 'Alex Johnson',
+      name: authUser ? `${authUser.firstName || ''} ${authUser.lastName || ''}`.trim() : 'Student Name',
       title: 'Full Stack Developer & AI Enthusiast',
       bio: 'Passionate developer with 2+ years of experience building modern web applications. Specialized in React, Node.js, and cloud technologies. Currently focused on AI/ML integration in web apps.',
-      email: 'alex.johnson@email.com',
+      email: authUser?.email || 'student@example.com',
       phone: '+1 (555) 123-4567',
       location: 'San Francisco, CA',
-      website: 'https://alexjohnson.dev',
-      linkedin: 'https://linkedin.com/in/alexjohnson',
-      github: 'https://github.com/alexjohnson',
-      twitter: 'https://twitter.com/alexjohnson',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alex'
+      website: 'https://student.dev',
+      linkedin: 'https://linkedin.com/in/student',
+      github: 'https://github.com/student',
+      twitter: 'https://twitter.com/student',
+      avatar: authUser ? `https://api.dicebear.com/7.x/avataaars/svg?seed=${authUser.firstName || 'student'}` : 'https://api.dicebear.com/7.x/avataaars/svg?seed=student'
     },
     projects: [
       {
@@ -158,7 +160,7 @@ const Portfolio = () => {
     ]
   });
 
-  const portfolioUrl = 'https://alumni-network.com/portfolio/alexjohnson';
+  const portfolioUrl = `https://alumni-network.com/portfolio/${authUser ? (authUser.firstName || 'student').toLowerCase() : 'student'}`;
   const views = 1245;
   const connections = 89;
 
@@ -439,47 +441,55 @@ const Portfolio = () => {
                   </div>
                   
                   {isEditing && (
-                    <button className="absolute bottom-2 right-2 p-2 bg-white rounded-full shadow-lg">
+                    <button className="absolute bottom-2 right-2 p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-colors">
                       <Camera className="h-4 w-4 text-gray-700" />
                     </button>
                   )}
                 </div>
                 
                 <div className="md:ml-6 mt-4 md:mt-0 md:flex-1">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-                    <div>
-                      <h2 className="text-3xl font-bold text-gray-900">{portfolioData.personalInfo.name}</h2>
-                      <p className="text-lg text-blue-600 font-medium mt-1">{portfolioData.personalInfo.title}</p>
-                      <div className="flex items-center space-x-4 mt-2 text-sm text-gray-600">
-                        <span className="flex items-center">
-                          <MapPin className="h-4 w-4 mr-1" />
-                          {portfolioData.personalInfo.location}
-                        </span>
-                        <span className="flex items-center">
-                          <Mail className="h-4 w-4 mr-1" />
-                          {portfolioData.personalInfo.email}
-                        </span>
-                        <span className="flex items-center">
-                          <Briefcase className="h-4 w-4 mr-1" />
-                          Open to work
-                        </span>
+                  <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-3xl shadow-lg border border-purple-200">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+                      <div>
+                        <h2 className="text-3xl font-extrabold text-gray-900 tracking-wide">
+                          {portfolioData.personalInfo.name}
+                        </h2>
+                        <p className="text-lg text-purple-600 font-semibold mt-1">
+                          {portfolioData.personalInfo.title}
+                        </p>
+                        <div className="flex flex-wrap items-center space-x-4 mt-2 text-sm text-gray-600">
+                          <span className="flex items-center bg-purple-100 px-2 py-1 rounded-full text-purple-800">
+                            <MapPin className="h-4 w-4 mr-1" />
+                            {portfolioData.personalInfo.location}
+                          </span>
+                          <span className="flex items-center bg-green-100 px-2 py-1 rounded-full text-green-800">
+                            <Mail className="h-4 w-4 mr-1" />
+                            {portfolioData.personalInfo.email}
+                          </span>
+                          <span className="flex items-center bg-amber-100 px-2 py-1 rounded-full text-amber-800">
+                            <Briefcase className="h-4 w-4 mr-1" />
+                            Open to work
+                          </span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex space-x-3 mt-4 md:mt-0">
+                        <a href={portfolioData.personalInfo.github} className="p-3 bg-gray-100 hover:bg-gray-200 rounded-xl shadow-md transition-all">
+                          <Github className="h-5 w-5" />
+                        </a>
+                        <a href={portfolioData.personalInfo.linkedin} className="p-3 bg-blue-100 hover:bg-blue-200 rounded-xl shadow-md transition-all">
+                          <Linkedin className="h-5 w-5 text-blue-700" />
+                        </a>
+                        <a href={portfolioData.personalInfo.twitter} className="p-3 bg-blue-50 hover:bg-blue-100 rounded-xl shadow-md transition-all">
+                          <Twitter className="h-5 w-5 text-blue-500" />
+                        </a>
                       </div>
                     </div>
                     
-                    <div className="flex space-x-2 mt-4 md:mt-0">
-                      <a href={portfolioData.personalInfo.github} className="p-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
-                        <Github className="h-5 w-5" />
-                      </a>
-                      <a href={portfolioData.personalInfo.linkedin} className="p-2 bg-blue-100 hover:bg-blue-200 rounded-lg">
-                        <Linkedin className="h-5 w-5 text-blue-700" />
-                      </a>
-                      <a href={portfolioData.personalInfo.twitter} className="p-2 bg-blue-100 hover:bg-blue-200 rounded-lg">
-                        <Twitter className="h-5 w-5 text-blue-500" />
-                      </a>
-                    </div>
+                    <p className="mt-4 text-gray-700 text-sm md:text-base leading-relaxed">
+                      {portfolioData.personalInfo.bio}
+                    </p>
                   </div>
-                  
-                  <p className="mt-4 text-gray-700 max-w-2xl">{portfolioData.personalInfo.bio}</p>
                 </div>
               </div>
             </div>

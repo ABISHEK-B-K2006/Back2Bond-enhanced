@@ -369,12 +369,23 @@ const StudentProfile = () => {
   // Get student initials for avatar
   const getInitials = (name) => {
     try {
-      return name
-        ?.split(' ')
-        .map(n => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2) || 'ST';
+      // If we have a name, use it
+      if (name) {
+        return name
+          ?.split(' ')
+          .map(n => n[0])
+          .join('')
+          .toUpperCase()
+          .slice(0, 2) || 'ST';
+      }
+      // Otherwise, use the auth user's first and last name
+      if (authUser?.firstName || authUser?.lastName) {
+        const firstName = authUser.firstName || '';
+        const lastName = authUser.lastName || '';
+        return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+      }
+      // Default fallback
+      return 'ST';
     } catch (error) {
       console.error('Error getting initials:', error);
       return 'ST';
@@ -1521,4 +1532,3 @@ const StudentProfile = () => {
 };
 
 export default StudentProfile;
-                      className="

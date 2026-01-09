@@ -41,6 +41,113 @@ import {
   Infinity
 } from 'lucide-react';
 
+// AI Service for Groq API integration
+class AIService {
+  constructor() {
+    // Using our backend endpoint instead of calling Groq API directly
+    this.apiUrl = `${process.env.REACT_APP_API_URL || 'http://localhost:5003/api'}/ai/generate`;
+    console.log('AI Service URL:', this.apiUrl); // Debug log to verify the URL
+  }
+
+  async generateCareerRoadmap(careerGoal, currentSkills) {
+    try {
+      const prompt = `Generate a detailed career roadmap for someone wanting to become a "${careerGoal}". 
+      Current skills: ${currentSkills || 'None specified'}
+      
+      Please provide:
+      1. A brief description of this career path
+      2. A list of key skills required (as an array)
+      3. A step-by-step roadmap with 6 phases, each having:
+         - Title
+         - Duration
+         - Description
+         - Key skills to learn
+         - Learning resources (3 recommended)
+         - Project ideas (2-3 projects)
+         - Milestones to achieve
+      4. Pro tips for success (5 tips)
+      5. Stats including estimated duration and number of projects
+      
+      Format the response as a JSON object with these fields:
+      {
+        "description": "string",
+        "skills": ["skill1", "skill2", ...],
+        "roadmap": [
+          {
+            "id": "string",
+            "title": "string",
+            "duration": "string",
+            "description": "string",
+            "skills": ["skill1", "skill2", ...],
+            "resources": [
+              {"title": "string", "url": "string"},
+              ...
+            ],
+            "projects": [
+              {"title": "string", "description": "string"},
+              ...
+            ],
+            "milestones": ["milestone1", "milestone2", ...]
+          },
+          ...
+        ],
+        "tips": ["tip1", "tip2", ...],
+        "stats": {
+          "duration": "string",
+          "projects": "string"
+        }
+      }
+      
+      Make sure the response is valid JSON and nothing else.`;
+      
+      console.log('Making API request to backend AI service');
+      console.log('Prompt length:', prompt.length);
+      
+      const response = await fetch(this.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          prompt: prompt,
+          model: "llama-3.1-8b-instant",
+          temperature: 0.7,
+          max_tokens: 4000
+        })
+      });
+
+      console.log('Response status:', response.status);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API Error Response:', errorText.substring(0, 200) + '...'); // Limit log size
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log('API Response received:', data);
+      
+      // Check if we have a valid response
+      if (!data.response) {
+        throw new Error('No response returned from API');
+      }
+      
+      // Extract JSON from the response
+      const textResponse = data.response;
+      // Try to extract JSON object from the response
+      const jsonMatch = textResponse.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        return JSON.parse(jsonMatch[0]);
+      }
+      
+      return null;
+    } catch (error) {
+      console.error('Error generating AI career roadmap:', error.message);
+      return null;
+    }
+  }
+} // Close the AIService class
+
 const CareerRoadmap = () => {
   const [careerGoal, setCareerGoal] = useState('');
   const [customGoal, setCustomGoal] = useState('');
@@ -50,6 +157,9 @@ const CareerRoadmap = () => {
   const [completedSteps, setCompletedSteps] = useState(new Set());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  // Initialize AI service with the provided API key
+  const aiService = new AIService(); // Using backend endpoint instead of direct API key
 
   // Enhanced glass morphism effect
   const glassClasses = "bg-white/90 backdrop-blur-xl border border-white/50 shadow-xl rounded-3xl";
@@ -639,53 +749,86 @@ const CareerRoadmap = () => {
         throw new Error('Please select or enter a career goal');
       }
       
-      // Get detailed roadmap for the selected career
-      const careerDetail = careerDetails[finalGoal] || {
-        description: 'Custom career path',
-        icon: <User className="text-purple-500" size={24} />,
-        skills: currentSkills.split(',').map(skill => skill.trim()).filter(skill => skill),
-        roadmap: [
-          {
-            id: '1',
-            title: 'Getting Started',
-            duration: '1-2 months',
-            description: 'Begin your journey in your chosen field',
-            icon: <Target className="text-blue-500" size={20} />,
-            skills: ['Foundational Knowledge'],
-            resources: [],
-            projects: [{ title: 'Initial Project', description: 'Start with a simple project' }],
-            milestones: ['Complete introductory material', 'Build first project']
-          }
-        ],
-        tips: [
-          "Set clear goals and milestones",
-          "Seek mentorship and guidance",
-          "Join relevant communities",
-          "Practice consistently",
-          "Track your progress"
-        ]
-      };
+      // Try to generate AI roadmap first
+      const aiRoadmap = await aiService.generateCareerRoadmap(finalGoal, currentSkills);
       
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const newRoadmap = {
-        careerGoal: finalGoal,
-        description: careerDetail.description,
-        icon: careerDetail.icon,
-        skills: careerDetail.skills,
-        roadmap: careerDetail.roadmap,
-        tips: careerDetail.tips,
-        stats: careerDetail.stats,
-        progress: 0
-      };
-      
-      setRoadmap(newRoadmap);
+      if (aiRoadmap) {
+        // Use AI-generated roadmap
+        const newRoadmap = {
+          careerGoal: finalGoal,
+          description: aiRoadmap.description,
+          icon: <User className="text-purple-500" size={24} />,
+          skills: aiRoadmap.skills,
+          roadmap: aiRoadmap.roadmap.map((step, index) => ({
+            ...step,
+            id: (index + 1).toString(),
+            icon: getIconForStep(index)
+          })),
+          tips: aiRoadmap.tips,
+          stats: aiRoadmap.stats,
+          progress: 0
+        };
+        
+        setRoadmap(newRoadmap);
+      } else {
+        // Fallback to predefined roadmaps
+        const careerDetail = careerDetails[finalGoal] || {
+          description: 'Custom career path',
+          icon: <User className="text-purple-500" size={24} />,
+          skills: currentSkills.split(',').map(skill => skill.trim()).filter(skill => skill),
+          roadmap: [
+            {
+              id: '1',
+              title: 'Getting Started',
+              duration: '1-2 months',
+              description: 'Begin your journey in your chosen field',
+              icon: <Target className="text-blue-500" size={20} />,
+              skills: ['Foundational Knowledge'],
+              resources: [],
+              projects: [{ title: 'Initial Project', description: 'Start with a simple project' }],
+              milestones: ['Complete introductory material', 'Build first project']
+            }
+          ],
+          tips: [
+            "Set clear goals and milestones",
+            "Seek mentorship and guidance",
+            "Join relevant communities",
+            "Practice consistently",
+            "Track your progress"
+          ]
+        };
+        
+        const newRoadmap = {
+          careerGoal: finalGoal,
+          description: careerDetail.description,
+          icon: careerDetail.icon,
+          skills: careerDetail.skills,
+          roadmap: careerDetail.roadmap,
+          tips: careerDetail.tips,
+          stats: careerDetail.stats,
+          progress: 0
+        };
+        
+        setRoadmap(newRoadmap);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // Helper function to get icons for roadmap steps
+  const getIconForStep = (index) => {
+    const icons = [
+      <Target className="text-blue-500" size={20} />,
+      <Zap className="text-yellow-500" size={20} />,
+      <Layers className="text-cyan-500" size={20} />,
+      <HardDrive className="text-green-500" size={20} />,
+      <Database className="text-emerald-500" size={20} />,
+      <Rocket className="text-purple-500" size={20} />
+    ];
+    return icons[index % icons.length] || <User className="text-gray-500" size={20} />;
   };
 
   const resetRoadmap = () => {

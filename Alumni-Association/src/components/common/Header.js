@@ -48,7 +48,7 @@ const Header = () => {
       case USER_ROLES.STUDENT:
         return '/studentpart/dashboard';
       case USER_ROLES.ALUMNI:
-        return '/alumni-dashboard';
+        return '/alumni/clean-dashboard';
       case USER_ROLES.INSTITUTION:
         return '/institution-dashboard';
       default:
@@ -123,8 +123,9 @@ const Header = () => {
                   alt="Alumni Association"
                   className="h-12"
                 />
-                <span className="ml-3 text-xl font-bold text-gray-800 hidden sm:block">
-                  Alumni Network
+                <span className="ml-3 text-xl font-extrabold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent animate-text">
+                
+                  Back2Bond
                 </span>
               </Link>
             </motion.div>

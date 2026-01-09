@@ -1188,6 +1188,32 @@ export const databaseService = {
     }
   },
 
+  // Add getFollowing method for students to get alumni they follow
+  getFollowing: async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/follow/following`, {
+        headers: getAuthHeaders(),
+      });
+      return await handleResponse(response);
+    } catch (error) {
+      console.error('Get following error:', error);
+      return { success: false, error: error.message };
+    }
+  },
+
+  // Add getFollowers method for alumni to get students who follow them
+  getFollowers: async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/follow/followers`, {
+        headers: getAuthHeaders(),
+      });
+      return await handleResponse(response);
+    } catch (error) {
+      console.error('Get followers error:', error);
+      return { success: false, error: error.message };
+    }
+  },
+
   deleteSlot: async (slotId) => {
     try {
       const response = await fetch(`${API_BASE_URL}/slots/${slotId}`, {
@@ -1206,6 +1232,77 @@ export const databaseService = {
     } catch (error) {
       console.error('Delete slot error:', error);
       return { success: false, message: error.message || 'Failed to delete slot' };
+    }
+  },
+
+  // Mentorship requests
+  addMentorshipRequest: async (requestData) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/mentorship/request`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders(),
+        },
+        body: JSON.stringify(requestData),
+      });
+      
+      // Check if response is ok before parsing
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Add mentorship request error:', error);
+      return { success: false, message: error.message || 'Failed to send mentorship request' };
+    }
+  },
+
+  getMentorshipRequests: async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/mentorship/requests`, {
+        headers: getAuthHeaders(),
+      });
+      
+      // Check if response is ok before parsing
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Get mentorship requests error:', error);
+      return { success: false, error: error.message };
+    }
+  },
+
+  updateMentorshipRequestStatus: async (requestId, status, data = {}) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/mentorship/requests/${requestId}/${status}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders(),
+        },
+        body: JSON.stringify(data),
+      });
+      
+      // Check if response is ok before parsing
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      }
+      
+      const dataResponse = await response.json();
+      return dataResponse;
+    } catch (error) {
+      console.error('Update mentorship request status error:', error);
+      return { success: false, error: error.message };
     }
   },
 

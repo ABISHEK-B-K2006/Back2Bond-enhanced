@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Award, Briefcase, Calendar, Star, Clock, MapPin, Mail, Linkedin, Users } from 'lucide-react';
+import { X, Award, Briefcase, Calendar, Star, Clock, MapPin, Mail, Linkedin, Users, MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import databaseService from '../services/databaseService';
 import webSocketService from '../services/webSocketService';
+import ChatBox from './Messaging/ChatBox';
+import { useAuth } from '../context/AuthContext';
 
 const AlumniProfileModalMentorship = ({ alumni, onClose, followStatus, onFollowClick }) => {
+  const { user: currentUser } = useAuth();
   const [activeTab, setActiveTab] = useState('about');
   const [isFollowing, setIsFollowing] = useState(followStatus === 'following');
   const [followRequestSent, setFollowRequestSent] = useState(followStatus === 'requested');
@@ -12,7 +15,16 @@ const AlumniProfileModalMentorship = ({ alumni, onClose, followStatus, onFollowC
   const [error, setError] = useState('');
   const [alumniDetails, setAlumniDetails] = useState(alumni);
   const [loadingProfile, setLoadingProfile] = useState(false);
+  const [showChat, setShowChat] = useState(false);
   
+  // Debug logging for alumni data
+  useEffect(() => {
+    console.log('Alumni data received:', alumni);
+    console.log('Alumni ID:', alumni?.id);
+    console.log('Alumni _id:', alumni?._id);
+    console.log('Current user:', currentUser);
+  }, [alumni, currentUser]);
+
   // Slot booking related state
   const [upcomingSlots, setUpcomingSlots] = useState([]);
   const [myBookings, setMyBookings] = useState([]);
@@ -31,11 +43,45 @@ const AlumniProfileModalMentorship = ({ alumni, onClose, followStatus, onFollowC
     const loadData = async () => {
       if (alumni.id) {
         setLoadingProfile(true);
+        setLoadingSlots(true); // Set loading state for slots
         try {
           // Load alumni profile
           const profileResponse = await databaseService.getAlumniProfile(alumni.id);
           if (profileResponse.success) {
             setAlumniDetails(profileResponse.data.alumni);
+          }
+          
+          // Load upcoming slots for the alumni
+          const slotsResponse = await databaseService.getUpcomingSlotsForAlumni(alumni.id);
+          if (slotsResponse.success) {
+            // Filter out past slots and sort by date/time
+            const now = new Date();
+            const futureSlots = slotsResponse.data.filter(slot => {
+              const slotDate = new Date(slot.date);
+              const [hours, minutes] = slot.startTime.split(':').map(Number);
+              slotDate.setHours(hours, minutes, 0, 0);
+              return slotDate >= now;
+            }).sort((a, b) => {
+              // Sort by date and time
+              const dateA = new Date(a.date);
+              const dateB = new Date(b.date);
+              
+              if (dateA.getTime() !== dateB.getTime()) {
+                return dateA - dateB;
+              }
+              
+              // If same date, sort by start time
+              const [hoursA, minutesA] = a.startTime.split(':').map(Number);
+              const [hoursB, minutesB] = b.startTime.split(':').map(Number);
+              
+              if (hoursA !== hoursB) {
+                return hoursA - hoursB;
+              }
+              
+              return minutesA - minutesB;
+            });
+            
+            setUpcomingSlots(futureSlots);
           }
         } catch (err) {
           console.error('Failed to load data:', err);
@@ -43,6 +89,7 @@ const AlumniProfileModalMentorship = ({ alumni, onClose, followStatus, onFollowC
           setAlumniDetails(alumni);
         } finally {
           setLoadingProfile(false);
+          setLoadingSlots(false); // Set loading state to false when completed
         }
       }
     };
@@ -712,6 +759,13 @@ const AlumniProfileModalMentorship = ({ alumni, onClose, followStatus, onFollowC
                     )}
                   </button>
                   <button
+                    onClick={() => setShowChat(true)}
+                    className="px-6 py-2 rounded-full font-medium bg-green-600 text-white hover:bg-green-700 transition-colors flex items-center gap-2"
+                  >
+                    <MessageCircle size={16} />
+                    Message
+                  </button>
+                  <button
                     onClick={handleUnfollowClickLocal}
                     disabled={loading}
                     className="px-6 py-2 rounded-full font-medium bg-red-600 text-white hover:bg-red-700 transition-colors"
@@ -739,8 +793,7 @@ const AlumniProfileModalMentorship = ({ alumni, onClose, followStatus, onFollowC
                     getFollowButtonText()
                   )}
                 </button>
-              )}
-              {error && <p className="text-red-500 text-xs mt-1 text-center">{error}</p>}
+              )}              {error && <p className="text-red-500 text-xs mt-1 text-center">{error}</p>}
             </div>
           </div>
 
@@ -999,6 +1052,16 @@ const AlumniProfileModalMentorship = ({ alumni, onClose, followStatus, onFollowC
           )}
         </motion.div>
       </motion.div>
+      
+      {/* Chat Box */}
+      {showChat && currentUser && (
+        <ChatBox 
+          currentUserId={currentUser.id}
+          otherUserId={alumni.id || alumni._id}
+          otherUserName={alumni.name || `${alumni.firstName} ${alumni.lastName}`}
+          onClose={() => setShowChat(false)}
+        />
+      )}
       
       {/* Slot Details Modal */}
       {selectedSlot && (

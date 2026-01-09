@@ -64,8 +64,8 @@ const AlumniLayoutNew = () => {
                 alt="Alumni Network"
                 className="h-10"
               />
-              <span className="ml-3 text-lg font-bold text-gray-900">
-                Alumni Network
+              <span className="ml-3 text-xl font-extrabold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent animate-text">
+                Back2Bond
               </span>
             </div>
             {/* User Email, Notification Icon and Dropdowns - TOP RIGHT CORNER */}
@@ -152,12 +152,15 @@ const AlumniSidebar = ({ isSidebarOpen, setIsSidebarOpen, userEmail }) => {
   const [openMenus, setOpenMenus] = useState({});
 
   const sidebarItems = [
-    { path: '/alumni/dashboard', name: 'Dashboard', icon: '🏠' },
-    { path: '/alumni/knowledge-posts', name: 'Knowledge Posts', icon: '📚' },
+    { path: '/alumni/clean-dashboard', name: 'Dashboard', icon: '🏠' },
+   
+    
+    { path: '/alumni/directory', name: 'Student Directory', icon: '📋' },
+   
     { path: '/alumni/communication-hub', name: 'Communication Hub', icon: '💬' },
     { path: '/alumni/chat', name: 'Student Chat', icon: '💬' },
-    { path: '/alumni/institution-events', name: 'Institution Events', icon: '🏛️' },
-    { path: '/alumni/opportunities', name: 'Opportunities', icon: '✨' },
+  
+    
     { path: '/alumni/profile', name: 'Profile & Verification', icon: '👤' },
     { 
       name: 'Mentorship', 
@@ -170,13 +173,12 @@ const AlumniSidebar = ({ isSidebarOpen, setIsSidebarOpen, userEmail }) => {
         { path: '/alumni/mentorship/completed', name: 'History' }
       ]
     },
-    { path: '/alumni/directory', name: 'Student Directory', icon: '📋' },
+    { path: '/alumni/opportunities', name: 'Opportunities', icon: '✨' },
     { path: '/alumni/jobs', name: 'Jobs & Referrals', icon: '💼' },
-    { path: '/alumni/events', name: 'Events', icon: '📅' },
+    { path: '/events', name: 'Events', icon: '📅' },
     { path: '/alumni/fundraising', name: 'Fundraising', icon: '💰' },
     { path: '/alumni/badges', name: 'Recognition', icon: '🏆' },
-    { path: '/alumni/notifications', name: 'Notifications', icon: '🔔' },
-    { path: '/alumni/follow-requests', name: 'Follow Requests', icon: '📩' },
+    
   ];
   // Update active item when location changes
   useEffect(() => {

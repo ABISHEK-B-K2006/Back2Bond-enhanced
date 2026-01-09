@@ -95,6 +95,20 @@ class WebSocketServer {
           timestamp: new Date().toISOString()
         }));
         break;
+      case 'join_chat':
+        // Join a chat room for real-time messaging
+        const { studentId, alumniId } = data;
+        const roomId = [studentId, alumniId].sort().join('_');
+        ws.roomId = roomId;
+        console.log(`User ${user._id} joined chat room: ${roomId}`);
+        break;
+      case 'typing':
+        // Broadcast typing indicator to the other participant
+        this.broadcastToRoom(ws, {
+          type: 'typing',
+          data: data.data
+        });
+        break;
       default:
         console.log(`Unknown message type from user ${user._id}:`, data.type);
         ws.send(JSON.stringify({
@@ -102,6 +116,21 @@ class WebSocketServer {
           message: 'Unknown message type'
         }));
     }
+  }
+
+  // Broadcast message to all clients in the same room except sender
+  broadcastToRoom(senderWs, messageData) {
+    if (!senderWs.roomId) return;
+    
+    this.clients.forEach((ws, userId) => {
+      if (ws !== senderWs && ws.roomId === senderWs.roomId && ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(JSON.stringify(messageData));
+        } catch (error) {
+          console.error(`Error broadcasting to user ${userId}:`, error);
+        }
+      }
+    });
   }
 
   // Send notification to a specific user

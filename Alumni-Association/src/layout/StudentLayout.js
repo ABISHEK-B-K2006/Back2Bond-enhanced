@@ -126,7 +126,7 @@ const StudentLayout = ({ children, userEmail: propUserEmail }) => {
                 />
               </div>
               <span className="ml-3 text-xl font-extrabold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent animate-text">
-                Alumni Network
+                Back2Bond
               </span>
             </div>
             {/* User Email, Notification Icon and Dropdowns - TOP RIGHT CORNER */}
@@ -252,28 +252,21 @@ const StudentLayout = ({ children, userEmail: propUserEmail }) => {
       </div>
       
       <div className="lg:flex pt-16 relative z-10">
-        {/* Enhanced Collapsible Sidebar with Glass Effect */}
+        {/* Enhanced Fixed Sidebar with Glass Effect */}
         <div className={`hidden lg:block transition-all duration-500 ease-in-out ${isSidebarOpen ? 'w-64' : 'w-20'}`}>
           <div className="flex h-full">
-            {/* Sidebar Content */}
-            <div className="h-screen sticky top-16">
+            {/* Fixed Sidebar Content */}
+            <div className="h-screen fixed top-16 flex flex-col" style={{ height: 'calc(100vh - 4rem)' }}>
               <StudentNavigation isCollapsed={!isSidebarOpen} onToggleSidebar={setIsSidebarOpen} />
             </div>
           </div>
         </div>
         
         {/* Main content */}
-        <div className="flex-1 p-6">
+        <div className="flex-1 p-6 pb-24">
           {children}
         </div>
       </div>
-      
-      {/* Enhanced Floating Action Button with Pulse Effect */}
-      <button className="fixed bottom-6 right-6 w-16 h-16 rounded-2xl bg-gradient-to-r from-blue-500 to-purple-600 shadow-2xl hover:shadow-2xl flex items-center justify-center text-white z-40 transition-all duration-300 hover:scale-110 transform-gpu animate-pulse hover:animate-none ring-4 ring-white/30 backdrop-blur-sm">
-        <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-        </svg>
-      </button>
       
       {/* Enhanced Animation Styles */}
       <style jsx>{`

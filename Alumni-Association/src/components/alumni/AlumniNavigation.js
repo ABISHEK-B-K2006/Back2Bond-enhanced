@@ -8,10 +8,16 @@ const AlumniNavigation = ({ user }) => {
 
   const navigationItems = [
     { 
-      path: '/alumni-dashboard', 
+      path: '/alumni/clean-dashboard', 
       label: 'Dashboard', 
       icon: '🏠',
       description: 'Overview and recent activity'
+    },
+    { 
+      path: '/alumni/clean-dashboard', 
+      label: 'Clean Dashboard', 
+      icon: '✨',
+      description: 'Modern clean dashboard view'
     },
     { 
       path: '/alumni/profile', 

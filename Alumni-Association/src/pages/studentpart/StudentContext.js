@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext'; // Import AuthContext
+import databaseService from '../../services/databaseService';
 
 const StudentContext = createContext();
 
@@ -6,9 +8,9 @@ const StudentContext = createContext();
 const mockStudentData = {
   profile: {
     id: 'stu_12345',
-    name: 'Deva',
-    email: 'deva@skcet.ac.in',
-    registerNumber: 'STU2024001',
+    name: '', // Will be populated from auth user
+    email: '', // Will be populated from auth user
+    registerNumber: '', // Will be populated from auth user
     major: 'Computer Science',
     graduationYear: 2028,
     yearOfAdmission: 2024,
@@ -102,7 +104,22 @@ const mockBadges = [
 ];
 
 export const StudentProvider = ({ children }) => {
-  const [studentData, setStudentData] = useState(mockStudentData);
+  const { user: authUser } = useAuth(); // Get auth user data
+  const [studentData, setStudentData] = useState(() => {
+    // Initialize with mock data but populate with auth user data if available
+    if (authUser) {
+      return {
+        ...mockStudentData,
+        profile: {
+          ...mockStudentData.profile,
+          name: `${authUser.firstName || ''} ${authUser.lastName || ''}`.trim(),
+          email: authUser.email || '',
+          registerNumber: authUser.rollNumber || ''
+        }
+      };
+    }
+    return mockStudentData;
+  });
   const [badges, setBadges] = useState(mockBadges);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true); // Add sidebar state
 
@@ -134,7 +151,21 @@ export const StudentProvider = ({ children }) => {
               verificationRequests: []
             };
           }
-          setStudentData(parsedData);
+          // If we have auth user, update the profile with auth user data
+          if (authUser) {
+            const updatedData = {
+              ...parsedData,
+              profile: {
+                ...parsedData.profile,
+                name: `${authUser.firstName || ''} ${authUser.lastName || ''}`.trim(),
+                email: authUser.email || '',
+                registerNumber: authUser.rollNumber || ''
+              }
+            };
+            setStudentData(updatedData);
+          } else {
+            setStudentData(parsedData);
+          }
         } catch (error) {
           console.error('Error parsing saved student data:', error);
           localStorage.removeItem('studentData');
@@ -160,10 +191,23 @@ export const StudentProvider = ({ children }) => {
     } catch (error) {
       console.error('Error loading data from localStorage:', error);
       // Fallback to mock data
-      setStudentData(mockStudentData);
+      if (authUser) {
+        const authUserData = {
+          ...mockStudentData,
+          profile: {
+            ...mockStudentData.profile,
+            name: `${authUser.firstName || ''} ${authUser.lastName || ''}`.trim(),
+            email: authUser.email || '',
+            registerNumber: authUser.rollNumber || ''
+          }
+        };
+        setStudentData(authUserData);
+      } else {
+        setStudentData(mockStudentData);
+      }
       setBadges(mockBadges);
     }
-  }, []);
+  }, [authUser]);
 
   // Save data to localStorage when it changes
   useEffect(() => {
@@ -197,9 +241,17 @@ export const StudentProvider = ({ children }) => {
       setStudentData(prev => {
         if (!prev) return { ...mockStudentData, profile: { ...mockStudentData.profile, ...profileData } };
         
+        // Preserve auth user data for name, email, and register number
+        const preservedProfile = {
+          ...prev.profile,
+          name: prev.profile.name || (authUser ? `${authUser.firstName || ''} ${authUser.lastName || ''}`.trim() : ''),
+          email: prev.profile.email || authUser?.email || '',
+          registerNumber: prev.profile.registerNumber || authUser?.rollNumber || ''
+        };
+        
         return {
           ...prev,
-          profile: { ...prev.profile, ...profileData }
+          profile: { ...preservedProfile, ...profileData }
         };
       });
     } catch (error) {
@@ -248,6 +300,46 @@ export const StudentProvider = ({ children }) => {
     setIsSidebarOpen(prev => !prev);
   };
 
+  // Add mentorship request function (now using real database service)
+  const addMentorshipRequest = async (mentorId, mentorName, message) => {
+    try {
+      // First, fetch the current requests from the backend
+      const response = await databaseService.getMentorshipRequests();
+      
+      if (response.success) {
+        // Update the student data with the real requests from backend
+        setStudentData(prev => {
+          if (!prev) return mockStudentData;
+          
+          return {
+            ...prev,
+            mentorship: {
+              ...prev.mentorship,
+              requests: response.data
+            }
+          };
+        });
+      }
+      
+      // If we're adding a new request, also send it to the backend
+      if (mentorId && mentorName && message) {
+        const requestData = {
+          mentorId,
+          mentorName,
+          message
+        };
+        
+        const addResponse = await databaseService.addMentorshipRequest(requestData);
+        return addResponse;
+      }
+      
+      return response;
+    } catch (error) {
+      console.error('Error fetching mentorship requests:', error);
+      return { success: false, error: error.message };
+    }
+  };
+
   return (
     <StudentContext.Provider value={{ 
       studentData, 
@@ -256,7 +348,8 @@ export const StudentProvider = ({ children }) => {
       getUserBadges, 
       badges, 
       isSidebarOpen, 
-      toggleSidebar 
+      toggleSidebar,
+      addMentorshipRequest
     }}>
       {children}
     </StudentContext.Provider>

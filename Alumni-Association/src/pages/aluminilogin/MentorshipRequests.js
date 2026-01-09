@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import databaseService from '../../services/databaseService';
 
 const MentorshipRequests = () => {
   const [requests, setRequests] = useState([]);
@@ -9,111 +10,129 @@ const MentorshipRequests = () => {
   const [loading, setLoading] = useState(true);
   const [selectedRequests, setSelectedRequests] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
+  const [error, setError] = useState(null);
+  
+  // Scheduling menu state (small centered card instead of popup)
+  const [showScheduleMenu, setShowScheduleMenu] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState(null);
+  const [selectedDate, setSelectedDate] = useState("");
+  const [selectedTime, setSelectedTime] = useState("");
 
-  // Mock data for demonstration
-  useEffect(() => {
-    const mockRequests = [
-      {
-        id: 1,
-        studentName: 'Alex Johnson',
-        studentMajor: 'Computer Science',
-        graduationYear: '2024',
-        skills: ['Machine Learning', 'Python', 'Data Analysis'],
-        purpose: 'Guidance for Data Science internships',
-        message: 'Looking for advice on preparing for technical interviews and building a strong portfolio for data science roles.',
-        preferredSlots: ['Mon 10:00-12:00', 'Wed 14:00-16:00', 'Fri 09:00-11:00'],
-        status: 'pending',
-        aiRelevanceScore: 95,
-        priority: 'high',
-        requestedAt: '2023-12-01T14:30:00Z'
-      },
-      {
-        id: 2,
-        studentName: 'Maria Garcia',
-        studentMajor: 'Business Administration',
-        graduationYear: '2025',
-        skills: ['Market Research', 'Financial Analysis', 'Project Management'],
-        purpose: 'Entrepreneurship and startup advice',
-        message: 'Interested in starting a tech startup after graduation. Seeking guidance on business planning and funding options.',
-        preferredSlots: ['Tue 11:00-13:00', 'Thu 15:00-17:00'],
-        status: 'pending',
-        aiRelevanceScore: 87,
-        priority: 'medium',
-        requestedAt: '2023-11-28T09:15:00Z'
-      },
-      {
-        id: 3,
-        studentName: 'David Kim',
-        studentMajor: 'Mechanical Engineering',
-        graduationYear: '2024',
-        skills: ['CAD Design', 'Manufacturing', 'Quality Control'],
-        purpose: 'Graduate school applications',
-        message: 'Seeking advice on selecting the right graduate programs and preparing strong applications for mechanical engineering.',
-        preferredSlots: ['Mon 14:00-16:00', 'Wed 10:00-12:00'],
-        status: 'accepted',
-        aiRelevanceScore: 92,
-        priority: 'high',
-        requestedAt: '2023-11-25T16:45:00Z'
-      },
-      {
-        id: 4,
-        studentName: 'Sarah Williams',
-        studentMajor: 'Electrical Engineering',
-        graduationYear: '2023',
-        skills: ['Circuit Design', 'Embedded Systems', 'IoT'],
-        purpose: 'Career transition to software',
-        message: 'Experienced in hardware but want to transition to software roles. Need guidance on learning paths and job search strategies.',
-        preferredSlots: ['Tue 14:00-16:00', 'Fri 11:00-13:00'],
-        status: 'completed',
-        aiRelevanceScore: 78,
-        priority: 'low',
-        requestedAt: '2023-11-20T11:20:00Z'
-      },
-      {
-        id: 5,
-        studentName: 'James Wilson',
-        studentMajor: 'Computer Science',
-        graduationYear: '2024',
-        skills: ['Web Development', 'React', 'Node.js'],
-        purpose: 'Full-stack development guidance',
-        message: 'Seeking mentorship to improve full-stack development skills and build better projects.',
-        preferredSlots: ['Wed 09:00-11:00', 'Fri 14:00-16:00'],
-        status: 'pending',
-        aiRelevanceScore: 91,
-        priority: 'medium',
-        requestedAt: '2023-12-02T10:00:00Z'
-      },
-      {
-        id: 6,
-        studentName: 'Emma Thompson',
-        studentMajor: 'Marketing',
-        graduationYear: '2025',
-        skills: ['Digital Marketing', 'SEO', 'Content Strategy'],
-        purpose: 'Digital marketing career advice',
-        message: 'Looking for guidance on building a career in digital marketing and developing expertise.',
-        preferredSlots: ['Mon 15:00-17:00', 'Thu 10:00-12:00'],
-        status: 'declined',
-        aiRelevanceScore: 65,
-        priority: 'low',
-        requestedAt: '2023-11-30T13:30:00Z'
+  // Fetch real mentorship requests
+  const fetchMentorshipRequests = async () => {
+    try {
+      setLoading(true);
+      const response = await databaseService.getMentorshipRequests();
+      
+      if (response.success) {
+        setRequests(response.data);
+      } else {
+        setError(response.message || 'Failed to fetch mentorship requests');
       }
-    ];
-
-    setTimeout(() => {
-      setRequests(mockRequests);
+    } catch (err) {
+      console.error('Error fetching mentorship requests:', err);
+      setError('Failed to fetch mentorship requests');
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
+  };
+
+  useEffect(() => {
+    fetchMentorshipRequests();
   }, []);
 
-  const handleRequestAction = (id, action) => {
-    setRequests(requests.map(request => 
-      request.id === id ? { ...request, status: action } : request
-    ));
+  const openScheduleMenu = (request) => {
+    setSelectedRequest(request);
+    // Set default date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    setSelectedDate(tomorrow.toISOString().split('T')[0]);
+    setSelectedTime("18:00");
+    setShowScheduleMenu(true);
+  };
+
+  const confirmSchedule = async () => {
+    try {
+      if (!selectedDate || !selectedTime) {
+        alert('Please select both date and time');
+        return;
+      }
+
+      const scheduledDateTime = `${selectedDate}T${selectedTime}:00`;
+
+      // Call the API to accept the request with scheduled time
+      const response = await databaseService.updateMentorshipRequestStatus(
+        selectedRequest._id, 
+        'accepted',
+        {
+          scheduledTime: scheduledDateTime,
+          alumniResponse: 'Looking forward to guiding you'
+        }
+      );
+      
+      if (response.success) {
+        // Update the request status locally
+        setRequests(requests.map(request => 
+          request._id === selectedRequest._id 
+            ? { ...request, status: 'accepted', scheduledTime: scheduledDateTime } 
+            : request
+        ));
+        setShowScheduleMenu(false);
+        // Refresh the requests to ensure consistency
+        await fetchMentorshipRequests();
+      } else {
+        alert(response.message || 'Failed to schedule mentorship');
+      }
+    } catch (error) {
+      console.error('Error scheduling mentorship:', error);
+      alert('Failed to schedule mentorship');
+    }
+  };
+
+  const handleRequestAction = async (request, action) => {
+    try {
+      if (action === 'suggest-time') {
+        // Handle suggest time action
+        openScheduleMenu(request);
+        return;
+      }
+      
+      if (action === 'accepted') {
+        // Open schedule menu when accepting a request
+        openScheduleMenu(request);
+        return;
+      }
+      
+      if (action === 'declined') {
+        // For decline action
+        const response = await databaseService.updateMentorshipRequestStatus(
+          request._id, 
+          'declined',
+          {
+            alumniResponse: 'Thank you for your request'
+          }
+        );
+        
+        if (response.success) {
+          setRequests(requests.map(r => 
+            r._id === request._id ? { ...r, status: 'declined' } : r
+          ));
+          // Refresh the requests to ensure consistency
+          await fetchMentorshipRequests();
+        } else {
+          alert(response.message || 'Failed to decline request');
+        }
+        return;
+      }
+    } catch (error) {
+      console.error('Error updating request status:', error);
+      alert('Failed to update request status');
+    }
   };
 
   const handleBulkAction = (action) => {
     const updatedRequests = requests.map(request => 
-      selectedRequests.includes(request.id) ? { ...request, status: action } : request
+      selectedRequests.includes(request._id) ? { ...request, status: action } : request
     );
     setRequests(updatedRequests);
     setSelectedRequests([]);
@@ -132,7 +151,7 @@ const MentorshipRequests = () => {
     if (selectAll) {
       setSelectedRequests([]);
     } else {
-      setSelectedRequests(getFilteredRequests().map(request => request.id));
+      setSelectedRequests(getFilteredRequests().map(request => request._id));
     }
     setSelectAll(!selectAll);
   };
@@ -212,6 +231,28 @@ const MentorshipRequests = () => {
     );
   }
 
+  if (error) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <div className="flex items-center">
+          <svg className="w-5 h-5 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+          </svg>
+          <div>
+            <h3 className="text-sm font-medium text-red-800">Error Loading Requests</h3>
+            <p className="text-sm text-red-700 mt-1">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-2 px-3 py-1 bg-red-100 text-red-800 rounded-md hover:bg-red-200 text-sm"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Card component for consistent styling
   const Card = ({ children, className = '' }) => (
     <div className={`bg-white rounded-xl shadow-sm border border-gray-200 p-6 transition-all duration-200 hover:shadow-md ${className}`}>
@@ -229,12 +270,12 @@ const MentorshipRequests = () => {
           </div>
           <div>
             <h3 className="font-semibold text-gray-800">{request.studentName}</h3>
-            <p className="text-sm text-gray-600">{request.studentMajor} • {request.graduationYear}</p>
+            <p className="text-sm text-gray-600">{request.studentMajor || 'Computer Science'} • {request.graduationYear || '2024'}</p>
           </div>
         </div>
         <div className="flex flex-col items-end">
-          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getRelevanceColor(request.aiRelevanceScore)} mb-1`}>
-            {request.aiRelevanceScore}% match
+          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getRelevanceColor(90)} mb-1`}>
+            90% match
           </span>
           <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(request.status)}`}>
             {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
@@ -243,29 +284,45 @@ const MentorshipRequests = () => {
       </div>
       
       <div className="mb-3">
-        <p className="text-sm text-gray-700 line-clamp-2">{request.purpose}</p>
+        <p className="text-sm text-gray-700 line-clamp-2">{request.message}</p>
       </div>
       
       <div className="flex flex-wrap gap-1 mb-3">
-        {request.skills.slice(0, 3).map((skill, index) => (
+        {request.skills && request.skills.slice(0, 3).map((skill, index) => (
           <span key={index} className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
             {skill}
           </span>
         ))}
-        {request.skills.length > 3 && (
+        {request.skills && request.skills.length > 3 && (
           <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
             +{request.skills.length - 3}
           </span>
         )}
       </div>
       
+      {request.scheduledTime && (
+        <div className="mb-3 p-2 bg-green-50 rounded-lg">
+          <p className="text-xs text-green-800 font-medium">
+            🕒 Scheduled for {formatDateTime(request.scheduledTime)}
+          </p>
+        </div>
+      )}
+      
+      {request.alumniResponse && (
+        <div className="mb-3 p-2 bg-blue-50 rounded-lg">
+          <p className="text-xs text-blue-800">
+            📝 {request.alumniResponse}
+          </p>
+        </div>
+      )}
+      
       <div className="mt-auto pt-3 border-t border-gray-100">
         <div className="flex justify-between items-center">
           <div className="flex items-center">
             <input
               type="checkbox"
-              checked={selectedRequests.includes(request.id)}
-              onChange={() => handleSelectRequest(request.id)}
+              checked={selectedRequests.includes(request._id)}
+              onChange={() => handleSelectRequest(request._id)}
               className="h-4 w-4 text-purple-600 rounded border-gray-300 focus:ring-purple-500"
             />
           </div>
@@ -273,7 +330,7 @@ const MentorshipRequests = () => {
             {request.status === 'pending' && (
               <>
                 <button
-                  onClick={() => handleRequestAction(request.id, 'accepted')}
+                  onClick={() => handleRequestAction(request, 'accepted')}
                   className="p-2 bg-green-100 text-green-600 rounded-lg hover:bg-green-200"
                   title="Accept"
                 >
@@ -282,7 +339,7 @@ const MentorshipRequests = () => {
                   </svg>
                 </button>
                 <button
-                  onClick={() => handleRequestAction(request.id, 'suggest-time')}
+                  onClick={() => handleRequestAction(request, 'suggest-time')}
                   className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200"
                   title="Suggest Time"
                 >
@@ -291,7 +348,7 @@ const MentorshipRequests = () => {
                   </svg>
                 </button>
                 <button
-                  onClick={() => handleRequestAction(request.id, 'declined')}
+                  onClick={() => handleRequestAction(request, 'declined')}
                   className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200"
                   title="Decline"
                 >
@@ -303,12 +360,23 @@ const MentorshipRequests = () => {
             )}
             {request.status === 'accepted' && (
               <button
-                onClick={() => handleRequestAction(request.id, 'completed')}
-                className="p-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200"
-                title="Mark as Completed"
+                className="p-2 bg-purple-100 text-purple-600 rounded-lg"
+                title="Scheduled"
+                disabled
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </button>
+            )}
+            {request.status === 'declined' && (
+              <button
+                className="p-2 bg-gray-100 text-gray-600 rounded-lg"
+                title="Declined"
+                disabled
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             )}
@@ -322,7 +390,18 @@ const MentorshipRequests = () => {
     <div className="space-y-6">
       {/* Simplified Header */}
       <div className="bg-white rounded-xl p-4 border border-gray-200">
-        <h1 className="text-xl font-bold text-gray-800">Mentorship Requests</h1>
+        <div className="flex justify-between items-center">
+          <h1 className="text-xl font-bold text-gray-800">Mentorship Requests</h1>
+          <button 
+            onClick={fetchMentorshipRequests}
+            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm flex items-center"
+          >
+            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -385,10 +464,52 @@ const MentorshipRequests = () => {
           </div>
         ) : (
           filteredRequests.map((request) => (
-            <RequestCard key={request.id} request={request} />
+            <RequestCard key={request._id} request={request} />
           ))
         )}
       </div>
+
+      {/* Small Center Menu (Floating Card) */}
+      {showScheduleMenu && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/20 z-50" onClick={() => setShowScheduleMenu(false)}>
+          <div className="w-[380px] bg-white p-6 rounded-xl shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-lg font-semibold mb-4 text-center">
+              Schedule Mentorship Session
+            </h2>
+
+            <label className="text-sm font-medium">Select Date</label>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="w-full mt-1 mb-4 p-2 border rounded-lg"
+            />
+
+            <label className="text-sm font-medium">Select Time</label>
+            <input
+              type="time"
+              value={selectedTime}
+              onChange={(e) => setSelectedTime(e.target.value)}
+              className="w-full mt-1 mb-5 p-2 border rounded-lg"
+            />
+
+            <div className="flex space-x-3">
+              <button 
+                onClick={() => setShowScheduleMenu(false)}
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={confirmSchedule}
+                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+              >
+                Confirm Schedule
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

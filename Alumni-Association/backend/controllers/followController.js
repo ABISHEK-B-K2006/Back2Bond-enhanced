@@ -175,20 +175,24 @@ class FollowController {
     }
   }
 
-  // Get following list
+  // Get following list with full user details
   static async getFollowing(req, res) {
     try {
       const userId = req.user.id;
 
-      // Get user's approved following
+      // Get user's approved following with full user details
       const following = await Follow.find({
         followerId: userId,
         status: 'approved'
-      }).populate('followingId', 'firstName lastName profilePicture email');
+      }).populate({
+        path: 'followingId',
+        select: 'firstName lastName email age department year college gradYear skills location github linkedin profilePicture',
+        model: 'User'
+      });
 
       res.json({
         success: true,
-        data: { following: following.map(f => f.followingId) }
+        data: { following }
       });
     } catch (error) {
       console.error('Get following error:', error);

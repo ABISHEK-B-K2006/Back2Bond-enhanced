@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStudent } from './StudentContext';
+import { useAuth } from '../../context/AuthContext'; // Import AuthContext
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import StudentProfile from './StudentProfile'; // Import the profile component
@@ -11,6 +12,7 @@ import {
 
 const StudentDashboard = () => {
   const { studentData } = useStudent();
+  const { user: authUser } = useAuth(); // Get auth user data
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [showProfile, setShowProfile] = useState(false); // New state to control profile display
@@ -18,7 +20,7 @@ const StudentDashboard = () => {
   // Safe defaults with enhanced structure
   const safeStudentData = studentData || {};
   const safeProfile = safeStudentData.profile || {
-    name: 'Deva',
+    name: authUser?.firstName ? `${authUser.firstName} ${authUser.lastName || ''}`.trim() : 'Student',
     major: 'Computer Science',
     graduationYear: '2024',
     completeness: 65

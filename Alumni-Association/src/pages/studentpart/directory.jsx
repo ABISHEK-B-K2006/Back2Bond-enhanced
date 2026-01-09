@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AlumniCard from '../../components/AlumniCard';
 import databaseService from '../../services/databaseService';
 import webSocketService from '../../services/webSocketService';
@@ -9,6 +9,8 @@ import { useStudent } from './StudentContext'; // Assuming this is in the same d
 
 const AlumniDirectory = ({ isStudentPortal = false }) => {
   console.log('Rendering AlumniDirectory component');
+  
+  const navigate = useNavigate();
 
   // State for search and filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -298,8 +300,7 @@ const AlumniDirectory = ({ isStudentPortal = false }) => {
       const availableMentors = combinedAlumniData.filter(alum => alum.availability !== false);
       
       const matches = getRecommendationsWithDiversity(studentProfile, availableMentors, {
-        maxFromSameDomain: 2,
-        prioritizeNewMentors: true
+        maxFromSameDomain: 2
       });
       
       // Calculate scores for each match
@@ -357,22 +358,36 @@ const AlumniDirectory = ({ isStudentPortal = false }) => {
     setShowRequestModal(true);
   };
 
-  const submitMentorRequest = () => {
+  const submitMentorRequest = async () => {
     if (selectedMentor && requestMessage.trim()) {
-      if (addMentorshipRequest) {
-        addMentorshipRequest(selectedMentor.id, selectedMentor.name, requestMessage.trim());
-      } else {
-        // Fallback if context doesn't have addMentorshipRequest
-        console.log('Mentorship request sent:', {
+      try {
+        // Create the request data with mentor name
+        const requestData = {
           mentorId: selectedMentor.id,
           mentorName: selectedMentor.name,
           message: requestMessage.trim()
-        });
+        };
+        
+        // Call the database service to send the mentorship request
+        const response = await databaseService.addMentorshipRequest(requestData);
+        
+        if (response.success) {
+          // Close the modal and reset the form
+          setShowRequestModal(false);
+          setRequestMessage('');
+          setSelectedMentor(null);
+          
+          // Show success message and navigate to requests page
+          alert('Mentorship request sent successfully!');
+          navigate('/studentpart/mentorship/requests');
+        } else {
+          // Handle error
+          alert(response.message || 'Failed to send mentorship request. Please try again.');
+        }
+      } catch (error) {
+        console.error('Error submitting mentorship request:', error);
+        alert('An error occurred while sending the mentorship request. Please try again.');
       }
-      setShowRequestModal(false);
-      setRequestMessage('');
-      setSelectedMentor(null);
-      alert('Mentorship request sent successfully!');
     }
   };
 

@@ -39,10 +39,9 @@ const ResumeImprover = () => {
 
   // AI Service for Groq API integration
   class AIService {
-    constructor(apiKey) {
-      this.apiKey = apiKey;
-      // Using Groq API endpoint
-      this.apiUrl = 'https://api.groq.com/openai/v1/chat/completions';
+    constructor() {
+      // Using our backend endpoint instead of calling Groq API directly
+      this.apiUrl = `${process.env.REACT_APP_API_URL || 'http://localhost:5003/api'}/ai/generate`;
     }
 
     async analyzeResume(resumeText, jobRole) {
@@ -67,28 +66,27 @@ const ResumeImprover = () => {
         const response = await fetch(this.apiUrl, {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${this.apiKey}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
+            prompt: prompt,
             model: "llama-3.1-8b-instant",
-            messages: [{ role: "user", content: prompt }],
             temperature: 0.7,
             max_tokens: 1024
           })
         });
 
         if (!response.ok) {
-          throw new Error(`API request failed with status ${response.status}`);
+          const errorText = await response.text();
+          throw new Error(`API request failed with status ${response.status}: ${errorText}`);
         }
 
         const data = await response.json();
         
         // Extract JSON from the response
-        if (data.choices && data.choices[0].message && data.choices[0].message.content) {
-          const textResponse = data.choices[0].message.content;
+        if (data.response) {
           // Try to extract JSON object from the response
-          const jsonMatch = textResponse.match(/\{[\s\S]*\}/);
+          const jsonMatch = data.response.match(/\{[\s\S]*\}/);
           if (jsonMatch) {
             return JSON.parse(jsonMatch[0]);
           }
@@ -102,8 +100,8 @@ const ResumeImprover = () => {
     }
   }
 
-  // Initialize AI service with the provided API key
-  const aiService = new AIService(process.env.REACT_APP_GROQ_API_KEY );
+  // Initialize AI service (no API key needed since we're using backend endpoint)
+  const aiService = new AIService();
 
   const improveResume = async () => {
     if (!resume || !jobRole) return;
@@ -311,7 +309,7 @@ const ResumeImprover = () => {
                           <div className="mr-3 mt-1 text-purple-500 min-w-max">
                             <CheckCircle className="h-5 w-5" />
                           </div>
-                          <span className="text-gray-700">{suggestion}</span>
+                          <span className="text-gray-700">{suggestion.suggestion || suggestion.description || suggestion.heading || suggestion.reason || JSON.stringify(suggestion)}</span>
                         </motion.li>
                       ))}
                     </ul>
@@ -335,7 +333,7 @@ const ResumeImprover = () => {
                           <div className="mr-3 mt-1 text-amber-600 min-w-max">
                             <AlertCircle className="h-5 w-5" />
                           </div>
-                          <span className="text-gray-700">{issue}</span>
+                          <span className="text-gray-700">{issue.suggestion || issue.description || issue.heading || issue.reason || JSON.stringify(issue)}</span>
                         </motion.li>
                       ))}
                     </ul>

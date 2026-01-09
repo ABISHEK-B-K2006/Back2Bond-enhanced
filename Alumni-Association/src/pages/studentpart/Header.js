@@ -70,7 +70,7 @@ const Header = () => {
             <Link to="/" className="flex items-center">
               <img src={Logo} alt="Alumni Association" className="h-12" />
               <span className="ml-3 text-xl font-bold text-gray-800 hidden sm:block">
-                Alumni Network
+                Back2Bond
               </span>
             </Link>
           </motion.div>

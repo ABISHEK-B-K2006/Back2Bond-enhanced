@@ -53,7 +53,7 @@ const Footer = () => {
                 alt="Alumni Association"
                 className="h-10"
               />
-              <span className="ml-3 text-xl font-bold">Alumni Network</span>
+              <span className="ml-3 text-xl font-bold">Back2Bond</span>
             </Link>
             <p className="text-gray-400 mb-6">
               Connecting alumni worldwide to foster lifelong relationships and

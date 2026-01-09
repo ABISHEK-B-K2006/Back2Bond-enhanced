@@ -441,7 +441,7 @@ const StudentProfile = () => {
               {/* Profile Avatar */}
               <div className="relative">
                 <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg">
-                  {profileData.name ? profileData.name.charAt(0) : 'G'}
+                  {profileData.name ? profileData.name.charAt(0).toUpperCase() : (user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'S')}
                 </div>
                 {/* Green dot for active status */}
                 <div className="absolute bottom-2 right-2 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>

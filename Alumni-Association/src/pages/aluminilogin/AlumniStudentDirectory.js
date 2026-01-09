@@ -1,9 +1,12 @@
 import React, { useState, useContext } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import { connectWithStudent } from '../../services/connectionService';
 
 const AlumniStudentDirectory = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  
   // Mock student data with connection status
   const [students, setStudents] = useState([
     {
@@ -108,6 +111,12 @@ const AlumniStudentDirectory = () => {
     }
   };
 
+  // Function to handle messaging a student
+  const handleMessage = (studentId) => {
+    // Navigate to the chat page with the student ID
+    navigate(`/alumni/chat`);
+  };
+
   return (
     <div className="min-h-screen bg-[#f8f9ff] p-6">
       <div className="max-w-7xl mx-auto">
@@ -209,7 +218,10 @@ const AlumniStudentDirectory = () => {
                     Connect
                   </button>
                 )}
-                <button className="flex-1 border-2 border-purple-500 text-purple-600 py-3 rounded-xl hover:bg-purple-50 transition-all font-medium">
+                <button 
+                  className="flex-1 border-2 border-purple-500 text-purple-600 py-3 rounded-xl hover:bg-purple-50 transition-all font-medium"
+                  onClick={() => handleMessage(student.id)}
+                >
                   Message
                 </button>
               </div>

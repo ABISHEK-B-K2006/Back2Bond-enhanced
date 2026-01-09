@@ -238,6 +238,17 @@ const userSchema = new mongoose.Schema({
     max: 100
   },
   
+  // AI Moderation Fields
+  aiWarnings: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  accountRestricted: {
+    type: Boolean,
+    default: false
+  },
+  
   // Institution reference (new field)
   institutionId: {
     type: mongoose.Schema.Types.ObjectId,

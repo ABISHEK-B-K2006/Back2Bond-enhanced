@@ -89,7 +89,7 @@ const Login = () => {
       case 'alumni':
         console.log('Navigating to alumni dashboard');
         // Use the new route structure
-        navigate('/alumni/dashboard', { replace: true });
+        navigate('/alumni/clean-dashboard', { replace: true });
         break;
       case 'institution':
         console.log('Navigating to institution dashboard');
